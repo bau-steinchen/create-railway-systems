@@ -1,6 +1,6 @@
 # Plan: Weichensteller-Block (Track Switcher)
 
-Stand: 2026-11-29 · Branch `feature/track_switcher` · Nur Plan, noch kein Code.
+Stand: 2026-11-29 (überarbeitet) · Branch `feature/track_switcher` · Nur Plan, noch kein Code.
 
 ## Ziel
 
@@ -9,10 +9,13 @@ Gleis gebunden und dann frei im Umkreis platziert wird. Er stellt die dahinterli
 
 | Redstone-Stärke | Fahrweg |
 |---|---|
-| 0 | geradeaus |
-| 1 | erster abzweigender Weg (links) |
-| 2 | zweiter abzweigender Weg (rechts) |
-| 3+ | weitere Wege, falls die Weiche so viele hat |
+| 0 (kein Signal) | geradeaus |
+| 1 bis 4 | 1. bis 4. Weg nach links |
+| 5 bis 8 | 1. bis 4. Weg nach rechts |
+| 9 bis 15 | keine Bedeutung, Weiche bleibt wie sie ist |
+
+Die Belegung ist fest: 1 heißt immer „erster linker Weg“, auch wenn die Weiche nur nach rechts abzweigt.
+„Erster“ ist der Weg, der am wenigsten von geradeaus abweicht; der zweite biegt stärker ab usw.
 
 Zusätzlich ein CC:Tweaked-Peripheral, damit ein Computer die Weiche per `peripheral.wrap` stellen kann.
 
@@ -66,14 +69,19 @@ Gleisbindung wie bei der BÜ-Steuerung schon haben und nur wenige Mixin-Punkte b
 ### 2. Ausgänge ordnen
 
 Beim Stellen werden die Ausgänge des Weichenknotens frisch ermittelt: `graph.getConnectionsFrom(knoten)`,
-ohne den Rückweg, nur Kanten, für die `stammkante.canTravelTo(kante)` gilt. Sortiert nach Winkel zur
-Fahrtrichtung (dieselbe Rechnung wie `TravellingPoint.steer`):
+ohne den Rückweg, nur Kanten, für die `stammkante.canTravelTo(kante)` gilt. Für jeden Ausgang wird der
+seitliche Anteil der Richtung berechnet (dieselbe Rechnung wie `TravellingPoint.steer`: Kreuzprodukt mit
+„oben“, Skalarprodukt mit der Ausgangsrichtung):
 
-- Index 0 = der geradeste Ausgang,
-- danach die übrigen von links nach rechts.
+- der Ausgang mit dem kleinsten Betrag ist **geradeaus** (Stellung 0),
+- negative Werte sind **links**, aufsteigend nach Betrag sortiert → Stellung 1, 2, 3, 4,
+- positive Werte sind **rechts**, aufsteigend nach Betrag sortiert → Stellung 5, 6, 7, 8.
 
-Redstone-Stärke `n` wählt Index `n`. Ist `n` größer als die Zahl der Ausgänge, bleibt die Weiche wie sie
-ist (kein Wrap-around, keine Überraschung).
+Gibt es zur gewünschten Stellung keinen Ausgang (z. B. 1 an einer reinen Rechtsweiche, oder 9 bis 15),
+bleibt die Weiche wie sie ist. Kein Ausweichen auf einen anderen Weg, keine Überraschung.
+
+Ausgangsbasis ist das gespeicherte Ziel als `TrackNodeLocation`; die Stellungsnummer wird nur zum
+Anzeigen und für CC:Tweaked daraus zurückgerechnet.
 
 ### 3. Mixin: Weiche wirklich durchsetzen
 
@@ -104,7 +112,19 @@ Sicherheitsregeln:
   `TrackTargetingBehaviour<TrackSwitchPoint>`, Item als `TrackTargetingBlockItem` mit
   `TrackSwitchPoint.TYPE`. Reichweite gibt Create vor: 16 Blöcke.
 - `neighborChanged`: Redstone-Stärke lesen (`level.getBestNeighborSignal`), bei Änderung Weiche stellen.
-- Kein GUI, kein Zahnrad-Menü. Optional später: Goggle-Anzeige „Stellung: links“.
+- **Nur ein Weichensteller pro Weiche:** `TrackSwitchPoint.canCoexistWith` gibt für den eigenen Typ
+  `false` zurück, dann lehnt Create das Binden eines zweiten Blocks an dieselbe Stelle ab.
+- **Umstellsperre:** Solange ein Zug im Signalabschnitt des Gleispunkts ist (Gruppe über
+  `SignalEdgeGroup` belegt) oder ein Zug den Gleispunkt gerade überfährt, wird ein Stellbefehl
+  ignoriert. Der Redstone-Wert wird gemerkt und angewendet, sobald der Abschnitt frei ist (Prüfung im
+  `tick` des Block-Entitys). Ohne diese Sperre würden die hinteren Drehgestelle eines Zuges, der gerade
+  über die Weiche fährt, in den neuen Weg gezwungen, und der Zug zerreißt.
+- **Stellung sichtbar machen ohne neue Texturen:**
+  - Goggle-Anzeige (`IHaveGoggleInformation`): „Stellung: geradeaus / links 1 / rechts 2“, dazu „gesperrt“,
+    wenn die Umstellsperre greift.
+  - Komparator-Ausgang (`getAnalogOutputSignal`) = aktuelle Stellung 0 bis 8, damit man Redstone-Schaltungen
+    verketten kann (z. B. Lampe im Stellwerk).
+- Kein GUI, kein Zahnrad-Menü.
 - Darstellung auf dem Gleis: vorerst Creates Standard-Ziel-Overlay des Gleispunkts. Eigene Pfeil-Overlays
   erst, wenn Mikko Texturen macht (siehe Texturen-Plan).
 
@@ -114,9 +134,11 @@ Sicherheitsregeln:
   die Mod ohne CC weiter läuft. Registrierung über `RegisterCapabilitiesEvent` mit
   `PeripheralCapability`, Klasse in eigenem Paket `compat.cc`, das nur bei geladenem CC angefasst wird.
 - Peripheral-Typ `track_switch`, Methoden (alle `@LuaFunction`, Stellen auf dem Server-Thread):
-  - `getExitCount()` → Anzahl der Wege
-  - `getState()` → aktueller Index (0 = gerade)
-  - `setState(n)` → stellt Weg `n`, gibt `true`/`false` zurück
+  - `getExits()` → Liste der vorhandenen Stellungen, z. B. `{0, 1, 5}`
+  - `getState()` → aktuelle Stellung (0 = gerade, 1 bis 4 links, 5 bis 8 rechts)
+  - `setState(n)` → stellt Stellung `n`; `false`, wenn es den Weg nicht gibt oder die Umstellsperre greift
+  - `isLocked()` → `true`, solange ein Zug im Abschnitt ist
+- Gleiche Belegung wie bei Redstone, damit man nur eine Tabelle lernen muss.
 - Redstone und Computer: **letzte Änderung gewinnt.** Ein Computer überschreibt die Stellung, bis sich das
   Redstone-Signal das nächste Mal ändert. Kein Sperr-Modus (YAGNI).
 
@@ -124,33 +146,59 @@ Lua-Beispiel:
 
 ```lua
 local weiche = peripheral.wrap("left")
-print(weiche.getExitCount())  -- z. B. 2
-weiche.setState(1)            -- abbiegen
+print(textutils.serialize(weiche.getExits()))  -- z. B. {0, 1, 5}
+if not weiche.isLocked() then
+  weiche.setState(5)                            -- erster Weg nach rechts
+end
 ```
 
 ## Risiken / offene Fragen
 
-1. **Umstellen unter einem fahrenden Fahrplanzug.** Der Zug hat seinen Pfad schon berechnet. Stellt man
-   die Weiche danach um, fährt er physisch den gestellten Weg (Mixin 1), sein Pfad passt dann nicht mehr.
-   Was Create dann macht (neu planen oder Ziel verwerfen), muss ein Ingame-Test zeigen. Falls es schlecht
-   aussieht, kleinste Lösung: Weiche nicht umstellen, solange ein Zug im Signalabschnitt des Gleispunkts ist.
+1. **Umstellen vor einem herannahenden Fahrplanzug.** Die Umstellsperre deckt nur Züge im Abschnitt ab.
+   Ein Zug, der weiter weg ist, hat seinen Pfad aber schon berechnet. Stellt man die Weiche dann um, fährt
+   er physisch den gestellten Weg, sein Pfad passt nicht mehr. Was Create dann macht (neu planen oder Ziel
+   verwerfen), muss ein Ingame-Test zeigen.
 2. **Mixin-Ziele können sich mit Create-Updates ändern.** Zwei kleine Wrap-Stellen halten das Risiko klein;
    `create_version_range` ggf. auf getestete Versionen eingrenzen.
-3. **Mehr als 3 Wege:** Create erlaubt mehrere Kurven aus einem Knoten; die Sortierung oben kommt mit
-   beliebig vielen Ausgängen zurecht. Ob man ingame wirklich 4+ Ausgänge sinnvoll baut, ist offen.
+3. **Mehr als 4 Wege pro Seite** werden nicht unterstützt (Stellungen 1 bis 4 und 5 bis 8). Weitere Wege
+   sind dann nur geradeaus oder per Zugsteuerung erreichbar; in der Praxis baut man so etwas kaum.
 4. **Bauen in der Cloud geht nicht** (Proxy blockiert die Maven-Server), Build und Test also lokal.
    Für CC:Tweaked kommt `maven.squiddev.cc` als Repository dazu.
+
+## Später (nicht im ersten Schritt)
+
+- **Kopplung an die Signale der Mod:** Steht die Weiche auf Abzweig, zeigt das zugehörige Hauptsignal Hp2
+  bzw. Ks1 mit Zs3. Eigene Ausbaustufe, sobald die Weiche selbst funktioniert.
+- Eigene Pfeil-Overlays auf dem Gleis, wenn die Texturen kommen.
+
+## Testablauf (lokal, ingame)
+
+Aufbau: eine Weiche mit geradeaus, zwei Wegen links und einem Weg rechts, Weichensteller mit Hebel bzw.
+Redstone-Wählschalter, ein Hauptsignal vor der Weiche.
+
+1. **Belegung:** Stärke 0, 1, 2, 5 stellen jeweils den richtigen Weg (Goggle prüfen); 3, 4, 6 bis 15 ändern
+   nichts.
+2. **Handbetrieb:** Zug ohne Lenken fährt in den gestellten Weg, auch bei Stellung 1 und 5.
+3. **Fahrplanzug:** Ziel nur über den abzweigenden Weg erreichbar → Zug fährt nur los, wenn die Weiche
+   passend steht; sonst meldet er „kein Pfad“.
+4. **Stumpf befahren:** Aus jedem Abzweig fährt der Zug ohne Probleme ins Stammgleis, egal wie gestellt ist.
+5. **Umstellsperre:** Während ein langer Zug über die Weiche fährt, Stellung ändern → nichts passiert, kein
+   Zerreißen; nach Verlassen des Abschnitts stellt die Weiche um.
+6. **Zweiter Weichensteller** an dieselbe Stelle → Binden wird abgelehnt.
+7. **Komparator** zeigt die Stellung 0 bis 8 an.
+8. **Neustart:** Stellung bleibt erhalten.
+9. **CC:Tweaked:** Lua-Beispiel läuft; Mod startet auch ohne CC:Tweaked.
+10. **Signalabschnitte:** Umstellen ändert die Signalabschnitte nicht (Signal vor der Weiche bleibt korrekt).
 
 ## TODOs und Definition of Done
 
 1. `TrackSwitchPoint` (EdgePointType, Speichern des Ausgangs) → DoD: Gleispunkt lässt sich setzen und
-   überlebt Neustart.
-2. Ausgänge ordnen + Redstone-Stellung im Block-Entity → DoD: Goggle/Log zeigt bei 0/1/2 den richtigen
-   Weg.
+   überlebt Neustart (Test 8).
+2. Ausgänge ordnen, Redstone-Stellung, Umstellsperre, Goggle-Anzeige und Komparator im Block-Entity →
+   DoD: Tests 1, 5, 6, 7 bestehen.
 3. Mixins in `TravellingPoint.travel` und `Navigation.search` → DoD: handgesteuerter Zug ohne Lenken und
-   Fahrplanzug nehmen beide den gestellten Weg; stumpf befahren geht weiter; Signalabschnitte ändern sich
-   beim Umstellen nicht.
+   Fahrplanzug nehmen beide den gestellten Weg (Tests 2 bis 4, 10).
 4. Block, Item, Rezept (`tools/recipes.py`), Assets (`tools/generate_assets.py`), Übersetzungen →
    DoD: im Survival herstellbar, Generator meldet keine Fehler.
-5. CC:Tweaked-Peripheral → DoD: Lua-Beispiel oben funktioniert; ohne CC startet die Mod ohne Fehler.
+5. CC:Tweaked-Peripheral → DoD: Test 9.
 6. README-Abschnitt „Weichensteller“ → DoD: Redstone-Tabelle und Lua-Methoden dokumentiert.
