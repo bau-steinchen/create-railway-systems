@@ -1,33 +1,33 @@
 """
-Werkbank-Rezepte aller Blöcke und Items der Mod.
+Crafting recipes for all blocks and items of the mod.
 
-Zum Anpassen hier die Zutaten ändern und danach `python3 tools/generate_assets.py` ausführen; der
-Generator schreibt daraus die Rezepte nach src/main/resources/data/create_railway_systems/recipe/ und die
-Rezeptbuch-Freischaltungen nach .../advancement/recipes/. Ein Rezept hier zu löschen entfernt auch seine
-Dateien, der Generator verlangt aber für jedes Item der Mod genau ein Rezept.
+To adjust them, change the ingredients here and then run `python3 tools/generate_assets.py`; the
+generator writes the recipes to src/main/resources/data/create_railway_systems/recipe/ and the
+recipe book unlocks to .../advancement/recipes/. Deleting a recipe here also removes its
+files, but the generator requires exactly one recipe for every item of the mod.
 
 Format
 ------
-shaped(ergebnis, muster, **zutaten)
-    muster: bis zu 3 Zeilen mit bis zu 3 Zeichen, Leerzeichen = leeres Feld
-    zutaten: ein Buchstabe je Zutat, z. B. T=TUBE
+shaped(result, pattern, **ingredients)
+    pattern: up to 3 rows with up to 3 characters, space = empty slot
+    ingredients: one letter per ingredient, e.g. T=TUBE
 
-shapeless(ergebnis, [zutat, zutat, ...])
-    formlos, jede Zutat einmal (doppelte Zutat = zweimal eintragen)
+shapeless(result, [ingredient, ingredient, ...])
+    shapeless, each ingredient once (a double ingredient = list it twice)
 
-Optionale Angaben für beide:
-    count=4          Anzahl, die herauskommt (Standard 1)
-    unlock="..."     Zutat, deren Besitz das Rezept im Rezeptbuch freischaltet
-                     (Standard: erste Create-Zutat, sonst erste Zutat)
+Optional arguments for both:
+    count=4          number of items produced (default 1)
+    unlock="..."     ingredient whose possession unlocks the recipe in the recipe book
+                     (default: first Create ingredient, otherwise first ingredient)
 
-Zutaten
--------
-    "create:electron_tube"   Item mit Namespace (Create, Minecraft, ...)
-    "#c:dyes/red"            Tag: jedes Item mit diesem Tag passt (# davor)
-    "signal_mast"            Item dieser Mod (ohne Namespace)
+Ingredients
+-----------
+    "create:electron_tube"   item with namespace (Create, Minecraft, ...)
+    "#c:dyes/red"            tag: any item with this tag fits (# in front)
+    "signal_mast"            item of this mod (without namespace)
 """
 
-# --- häufige Zutaten ---
+# --- common ingredients ---
 TUBE = "create:electron_tube"
 TRACK_SIGNAL = "create:track_signal"
 TRACK_OBSERVER = "create:track_observer"
@@ -59,12 +59,12 @@ def shapeless(result, ingredients, count=1, unlock=None):
 
 
 RECIPES = [
-    # --- Masten ---
+    # --- Masts ---
     shaped("signal_mast", ["I", "I", "I"], count=4, I=IRON_SHEET),
     shaped("signal_mast_light", ["N", "I", "N"], count=4, N=IRON_BARS, I=IRON_SHEET),
     shaped("signal_mast_lattice", ["N", "N", "N"], count=4, N=IRON_BARS),
 
-    # --- H/V und Sh (Eisenblech) ---
+    # --- H/V and Sh (iron sheet) ---
     shaped("hv_hauptsignal", ["RTG", "ISI", " M "],
            R=RED, T=TUBE, G=GREEN, I=IRON_SHEET, S=TRACK_SIGNAL, M="signal_mast"),
     shaped("hv_vorsignal", ["YTG", "ISI", " M "],
@@ -73,19 +73,19 @@ RECIPES = [
     shaped("sh_sperrsignal", ["WTR", "ISI"],
            W=WHITE, T=TUBE, R=RED, I=IRON_SHEET, S=TRACK_SIGNAL),
 
-    # --- Ks (Messingblech) ---
+    # --- Ks (brass sheet) ---
     shaped("ks_hauptsignal", ["RTG", "BSB", " M "],
            R=RED, T=TUBE, G=GREEN, B=BRASS_SHEET, S=TRACK_SIGNAL, M="signal_mast"),
     shaped("ks_vorsignal", ["YTG", "BSB", " M "],
            Y=YELLOW, T=TUBE, G=GREEN, B=BRASS_SHEET, S=TRACK_SIGNAL, M="signal_mast"),
     shapeless("ks_mehrabschnittssignal", ["ks_hauptsignal", "ks_vorsignal"], unlock="ks_hauptsignal"),
 
-    # --- Formsignale ---
+    # --- Semaphore signals ---
     shaped("form_hauptsignal_1", ["RIW", " S ", "AMA"],
            R=RED, I=IRON_SHEET, W=WHITE, S=TRACK_SIGNAL, A=ANDESITE_ALLOY, M="signal_mast"),
     shapeless("form_hauptsignal_2", ["form_hauptsignal_1", IRON_SHEET, RED, WHITE], unlock="form_hauptsignal_1"),
 
-    # --- Straßenampeln ---
+    # --- Traffic lights ---
     shaped("ampel_mast", ["RTI", "YTI", "GTI"],
            R=RED, Y=YELLOW, G=GREEN, T=TUBE, I=IRON_SHEET),
     shaped("fussgaengerampel", ["RTI", "GTI"],
@@ -97,7 +97,7 @@ RECIPES = [
     shaped("ampel_programmierer", ["T", "B", "R"],
            T=TUBE, B=BRASS_SHEET, R=REDSTONE),
 
-    # --- Bahnübergänge ---
+    # --- Level crossings ---
     shaped("andreaskreuz", ["R W", " I ", "WKR"], count=2,
            R=RED, W=WHITE, I=IRON_SHEET, K=STICK),
     shaped("bue_lichtzeichen", ["ITY", "ITR", "ILI"],
