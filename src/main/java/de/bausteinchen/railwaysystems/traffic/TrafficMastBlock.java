@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * Ampelmast mit Ausleger (Peitschenmast): Kfz-Signalgeber am Auslegerende und auf Wunsch unten am Mast.
+ * Traffic light mast with an arm (mast arm pole): vehicle signal head at the end of the arm and optionally low on the pole.
  */
 public class TrafficMastBlock extends AbstractMastBlock implements TrafficLight {
 

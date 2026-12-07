@@ -8,14 +8,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 
 /**
- * Einstieg aus gemeinsamem Code in Client-Klassen. Nur aufrufen, wenn {@code FMLEnvironment.dist} der
- * Client ist, sonst würden auf dem Server Client-Klassen geladen.
+ * Entry from common code into client classes. Only call when {@code FMLEnvironment.dist} is the
+ * client, otherwise client classes would be loaded on the server.
  */
 public class TrafficClientHooks {
 
 	/**
-	 * @param pos       platzierter Mast, oder null für das Item in der Hand
-	 * @param crosswalk Zebrastreifen-Mast (Schildhöhe statt Ampel am Mast)
+	 * @param pos       placed mast, or null for the item in hand
+	 * @param crosswalk crosswalk mast (sign height instead of a traffic light on the pole)
 	 */
 	public static void openMastScreen(@Nullable BlockPos pos, MastConfig config, boolean crosswalk) {
 		Minecraft.getInstance()

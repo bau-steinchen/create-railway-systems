@@ -29,11 +29,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Ampel-Programmierer: Rechtsklick auf ein Steuergerät wählt es aus, danach verbindet (oder trennt)
- * jeder Rechtsklick auf eine Ampel sie mit diesem Steuergerät. Ein Klick in die Luft beendet das Verbinden.
+ * Traffic light programmer: a right click on a controller selects it, then every right click on a
+ * traffic light connects it to (or disconnects it from) this controller. A click into the air ends connecting.
  * <p>
- * Ist eine Bahnübergangs-Steuerung ausgewählt, schaltet ein Rechtsklick auf ein Create-Signal dessen
- * Rolle weiter: Deckungssignal → Straßensignal → nicht gebunden.
+ * If a level crossing controller is selected, a right click on a Create signal cycles its
+ * role: protecting signal → road signal → not bound.
  */
 public class TrafficLinkerItem extends Item {
 
@@ -69,7 +69,7 @@ public class TrafficLinkerItem extends Item {
 				.getBlock() instanceof CrossingControllerBlock)
 			return linkCrossingSignal(level, pos, player, stack, selected.pos());
 		if (!(state.getBlock() instanceof TrafficLight light))
-			// bei laufender Auswahl nichts tun, statt die Auswahl wie ein Klick in die Luft zu beenden
+			// do nothing while a selection is active, instead of ending it like a click into the air
 			return selected != null ? InteractionResult.FAIL : InteractionResult.PASS;
 		if (level.isClientSide)
 			return InteractionResult.SUCCESS;
@@ -102,7 +102,7 @@ public class TrafficLinkerItem extends Item {
 			message(player, "removed", ChatFormatting.YELLOW);
 			return InteractionResult.SUCCESS;
 		}
-		// war an einem anderen Steuergerät: dort austragen
+		// was connected to another controller: remove it there
 		BlockPos previous = lightBe.getControllerPosition();
 		if (previous != null && !previous.equals(controllerPos)) {
 			TrafficControllerBlockEntity old = TrafficControllerBlockEntity.get(level, previous);
@@ -123,7 +123,7 @@ public class TrafficLinkerItem extends Item {
 	}
 
 	/**
-	 * Bahnübergangs-Steuerung ausgewählt: Create-Signal als Deckungs- oder Straßensignal binden.
+	 * Level crossing controller selected: bind a Create signal as protecting or road signal.
 	 */
 	private InteractionResult linkCrossingSignal(Level level, BlockPos pos, @Nullable Player player, ItemStack stack,
 		BlockPos controllerPos) {

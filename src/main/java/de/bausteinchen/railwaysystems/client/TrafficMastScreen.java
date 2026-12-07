@@ -18,9 +18,9 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Menü für Höhe, Ausladung und Seite eines Peitschenmastes, dazu beim Ampelmast der Signalgeber am Mast
- * und beim Zebrastreifen-Mast die Höhe des Schildes. Gespeichert wird beim Schließen: für das Item in der
- * Hand oder, mit Position, für einen platzierten Mast.
+ * Menu for height, reach and side of a mast arm pole, plus the signal head on the pole for a traffic light mast
+ * and the sign height for a crosswalk mast. Saved on close: for the item in
+ * hand or, with a position, for a placed mast.
  */
 public class TrafficMastScreen extends Screen {
 
@@ -37,7 +37,7 @@ public class TrafficMastScreen extends Screen {
 	private boolean right;
 	private boolean mastHead;
 	private int signHeight;
-	/** Viertelblöcke */
+	/** quarter blocks */
 	private int mastHeadHeight;
 	private int left;
 	private int top;
@@ -93,7 +93,7 @@ public class TrafficMastScreen extends Screen {
 
 	private void setMastHeight(int value) {
 		mastHeight = Mth.clamp(value, MastConfig.MIN_HEIGHT, MastConfig.MAX_HEIGHT);
-		// Schild und Ampel am Mast dürfen nicht über das Mastende hinaus
+		// sign and traffic light on the pole must not go above the top of the pole
 		signHeight = Mth.clamp(signHeight, MastConfig.MIN_SIGN_HEIGHT, MastConfig.maxSignHeight(mastHeight));
 		setMastHeadHeight(mastHeadHeight);
 	}
@@ -154,27 +154,27 @@ public class TrafficMastScreen extends Screen {
 	}
 
 	/**
-	 * Seitenansicht aus Sicht des Fahrers: Mast, Bogen, Ausleger und Signalgeber, maßstäblich.
+	 * Side view from the driver's perspective: pole, bend, arm and signal head, to scale.
 	 */
 	private void drawSketch(GuiGraphics g, int x, int y, int w, int h) {
 		g.fill(x, y, x + w, y + h, 0xFF1C2228);
 		double radius = TrafficMastBlock.bendRadius(reach);
 		double spanX = reach + 1.5;
 		double spanY = mastHeight + radius + 0.5;
-		// oben Platz für die Beschriftung lassen
+		// leave room for the label at the top
 		double scale = Math.min((w - 10) / spanX, (h - 20) / spanY);
 		int ground = y + h - 5;
-		// Mast steht aus Fahrersicht am Rand; Ausleger zeigt zur Fahrbahnmitte
+		// from the driver's view the pole stands at the edge; the arm points to the middle of the road
 		int poleX = right ? x + 5 + (int) (0.5 * scale) : x + w - 5 - (int) (0.5 * scale);
 		int dir = right ? 1 : -1;
 		int thick = Math.max(2, (int) (scale * 0.25));
 		g.fill(x, ground, x + w, ground + 1, 0xFF6A6A6A);
-		// Fahrbahn unter dem Ausleger
+		// road under the arm
 		int roadEnd = poleX + dir * (int) (reach * scale + scale);
 		g.fill(Math.min(poleX, roadEnd), ground - 1, Math.max(poleX, roadEnd), ground, 0xFF404448);
 		int poleTop = ground - (int) (mastHeight * scale);
 		g.fill(poleX - thick / 2, poleTop, poleX - thick / 2 + thick, ground, 0xFFB4BAC0);
-		// Bogen als Polygonzug aus kleinen Rechtecken
+		// bend as a polyline of small rectangles
 		int steps = 20;
 		for (int i = 0; i <= steps; i++) {
 			double t = i / (double) steps * Math.PI / 2;
@@ -189,7 +189,7 @@ public class TrafficMastScreen extends Screen {
 			armY - thick / 2 + thick, 0xFFB4BAC0);
 		double clearance;
 		if (crosswalk) {
-			// Leuchte (12 px) am Ausleger, Schild (10 px) vorn am Mast
+			// lamp (12 px) on the arm, sign (10 px) at the front of the pole
 			int lamp = Math.max(6, (int) (scale * 0.75));
 			g.fill(tip - lamp / 2, armY, tip + lamp / 2 + 1, armY + lamp, 0xFF1F5FB4);
 			g.fill(tip - lamp / 2, armY + lamp, tip + lamp / 2 + 1, armY + lamp + 1, 0xFFFFF2C0);
@@ -199,7 +199,7 @@ public class TrafficMastScreen extends Screen {
 			g.renderOutline(poleX - sign / 2, signBottom - sign, sign, sign, 0xFFFFFFFF);
 			clearance = mastHeight + radius - 1;
 		} else {
-			// mittig am Ausleger
+			// centered on the arm
 			drawHead(g, tip, armY - headHeight(scale) / 2, scale);
 			if (mastHead)
 				drawHead(g, poleX, ground - (int) ((mastHeadHeight / 4.0 + 1) * scale), scale);

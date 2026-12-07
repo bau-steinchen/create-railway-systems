@@ -21,14 +21,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * Gemeinsame Basis der H/V-Lichtsignale.
+ * Common base of the H/V light signals.
  */
 public abstract class HvSignalBlock extends MountedSignalBlock {
 
 	public static final EnumProperty<HpAspect> MAIN_ASPECT = EnumProperty.create("aspect", HpAspect.class);
 	public static final EnumProperty<VrAspect> DISTANT_ASPECT = EnumProperty.create("distant", VrAspect.class);
 
-	/** Hp2 (Langsamfahrt) entspricht 40 km/h. */
+	/** Hp2 (proceed at reduced speed) corresponds to 40 km/h. */
 	private static final int HP2_SPEED_LIMIT = 4;
 
 	protected HvSignalBlock(Properties properties) {
@@ -36,7 +36,7 @@ public abstract class HvSignalBlock extends MountedSignalBlock {
 	}
 
 	/**
-	 * Ob dieses Signal einen Hauptsignalbegriff (Hp) zeigt.
+	 * Whether this signal shows a main signal aspect (Hp).
 	 */
 	public boolean hasMainAspect() {
 		return getStateDefinition().getProperties()
@@ -60,7 +60,7 @@ public abstract class HvSignalBlock extends MountedSignalBlock {
 	}
 
 	/**
-	 * Ob dieses Signal einen Vorsignalbegriff (Vr) zeigt.
+	 * Whether this signal shows a distant signal aspect (Vr).
 	 */
 	public boolean hasDistantAspect() {
 		return !hasMainAspect() || getStateDefinition().getProperties()
@@ -71,8 +71,8 @@ public abstract class HvSignalBlock extends MountedSignalBlock {
 	public Set<SignalFeature> getFeatures() {
 		Set<SignalFeature> features = EnumSet.noneOf(SignalFeature.class);
 		if (hasMainAspect())
-			features.addAll(EnumSet.of(SignalFeature.ZS2, SignalFeature.ZUSATZ, SignalFeature.ZS6,
-				SignalFeature.KENNLICHT));
+			features.addAll(EnumSet.of(SignalFeature.ZS2, SignalFeature.SUPPLEMENT, SignalFeature.ZS6,
+				SignalFeature.IDENT_LIGHT));
 		if (hasDistantAspect())
 			features.add(SignalFeature.ZS2V);
 		return features;
@@ -105,7 +105,7 @@ public abstract class HvSignalBlock extends MountedSignalBlock {
 	}
 
 	/**
-	 * Ob der Schraubenschlüssel Hp2 vorwählt; sonst dreht er das Signal.
+	 * Whether the wrench preselects Hp2; otherwise it rotates the signal.
 	 */
 	protected boolean wrenchSelectsHp2() {
 		return hasMainAspect();
@@ -116,7 +116,7 @@ public abstract class HvSignalBlock extends MountedSignalBlock {
 		if (!wrenchSelectsHp2())
 			return super.onWrenched(state, context);
 
-		// Create kennt keine Geschwindigkeitsbegriffe: Hp2 wird per Schraubenschlüssel vorgewählt
+		// Create has no speed aspects: Hp2 is preselected with the wrench
 		Level level = context.getLevel();
 		if (level.isClientSide)
 			return InteractionResult.SUCCESS;

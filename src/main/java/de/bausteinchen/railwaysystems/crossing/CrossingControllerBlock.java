@@ -24,9 +24,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Bahnübergangs-Steuerung: Schaltkasten, der wie ein Create-Gleisbeobachter an einen Punkt im Gleis
- * gebunden wird (Item erst auf das Gleis, dann daneben setzen). Nähert sich ein Zug, wird er
- * {@link #ACTIVE}: Er sendet dann auf der Frequenz seiner Funkverbindung und gibt Redstone aus.
+ * Level crossing controller: control box that is bound to a point on the track like a Create track
+ * observer (item on the track first, then place it next to it). When a train approaches, it becomes
+ * {@link #ACTIVE}: it then transmits on the frequency of its wireless link and outputs redstone.
  */
 public class CrossingControllerBlock extends Block implements IBE<CrossingControllerBlockEntity>, IWrenchable {
 
@@ -34,7 +34,7 @@ public class CrossingControllerBlock extends Block implements IBE<CrossingContro
 	public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
 	private static final VoxelShape[] SHAPES = {
-		// Süd, West, Nord, Ost (2D-Datenwert)
+		// south, west, north, east (2D data value)
 		Block.box(1.5, 0, 3.5, 14.5, 15, 13.5), Block.box(2.5, 0, 1.5, 12.5, 15, 14.5),
 		Block.box(1.5, 0, 2.5, 14.5, 15, 12.5), Block.box(3.5, 0, 1.5, 13.5, 15, 14.5) };
 

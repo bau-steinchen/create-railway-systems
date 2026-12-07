@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Frequenzfeld der eingebauten Funkverbindung: an der Seite der oberen Signalhälfte (auch bei
- * Wandmontage erreichbar), das erste über dem zweiten wie beim Redstone Link.
+ * Frequency slot of the built-in wireless link: at the side of the upper signal half (reachable
+ * with wall mounting too), the first above the second as on the Redstone Link.
  */
 public class SignalLinkSlot extends ValueBoxTransform.Dual {
 

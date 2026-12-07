@@ -5,12 +5,12 @@ import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Signalbegriffe eines Lichtsperrsignals.
+ * Aspects of a light shunting signal.
  */
 public enum ShAspect implements StringRepresentable {
-	/** Halt! Fahrverbot */
+	/** Stop! Movement prohibited */
 	SH0,
-	/** Fahrverbot aufgehoben */
+	/** Movement permitted */
 	SH1;
 
 	@Override

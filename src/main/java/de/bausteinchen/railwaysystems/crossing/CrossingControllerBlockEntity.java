@@ -35,38 +35,38 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Logik der Bahnübergangs-Steuerung: fragt alle {@link #SCAN_INTERVAL} Ticks den
- * {@link CrossingApproachScanner} und hält den Bahnübergang nach dem letzten Treffer noch
- * {@link #HOLD_TICKS} lang eingeschaltet. Lichtzeichen und Schranken auf derselben Funkfrequenz folgen
- * mit ihrem eigenen Ablauf (Gelb, Rot, Schranke senken). Mehrere Steuerungen (z. B. eine je Gleis) auf
- * derselben Frequenz ergänzen sich.
+ * Logic of the level crossing controller: queries the {@link CrossingApproachScanner} every
+ * {@link #SCAN_INTERVAL} ticks and keeps the level crossing switched on for {@link #HOLD_TICKS}
+ * after the last hit. Crossing lights and barriers on the same frequency follow
+ * with their own sequence (yellow, red, lower barrier). Several controllers (e.g. one per track) on
+ * the same frequency complement each other.
  * <p>
- * Mit dem Programmierer gebundene Create-Signale werden über {@link SignalHolds} auf Halt gehalten:
+ * Create signals bound with the programmer are held at stop via {@link SignalHolds}:
  * <ul>
- * <li>{@link SignalRole#COVER Deckungssignale} am Gleis, bis der Bahnübergang gesichert ist (Schranken
- * unten, {@link #SECURE_TICKS} nach dem Einschalten). Ein eingeschalteter Bahnübergang bleibt bis dahin und
- * {@link #HOLD_TICKS} darüber hinaus eingeschaltet, damit ein am Deckungssignal haltender Zug ihn nicht
- * ausgehen lässt.</li>
- * <li>{@link SignalRole#ROAD Straßensignale} (Signale auf den Gleisen einer Straße), solange der
- * Bahnübergang eingeschaltet ist und noch {@link #ROAD_RELEASE_TICKS}, bis die Schranken wieder oben
- * sind.</li>
+ * <li>{@link SignalRole#COVER protecting signals} on the track, until the level crossing is secured (barriers
+ * down, {@link #SECURE_TICKS} after switching on). A level crossing that is on stays on until then and
+ * {@link #HOLD_TICKS} beyond, so that a train waiting at the protecting signal does not let it
+ * switch off.</li>
+ * <li>{@link SignalRole#ROAD road signals} (signals on the tracks of a road) while the
+ * level crossing is on and for {@link #ROAD_RELEASE_TICKS} more, until the barriers are up
+ * again.</li>
  * </ul>
  */
 public class CrossingControllerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
 
 	public static final int SCAN_INTERVAL = 4;
-	/** Nachlauf nach dem letzten Treffer: 2 s */
+	/** Run-on after the last hit: 2 s */
 	public static final int HOLD_TICKS = 40;
-	/** ab dem Einschalten, bis die Schranken sicher unten sind */
+	/** from switching on until the barriers are safely down */
 	public static final int SECURE_TICKS = CrossingBarrierBlockEntity.LOWER_DELAY_TICKS
 		+ CrossingBarrierBlockEntity.MOVE_TICKS + 10;
-	/** nach dem Ausschalten, bis die Schranken wieder oben sind */
+	/** after switching off until the barriers are up again */
 	public static final int ROAD_RELEASE_TICKS = CrossingBarrierBlockEntity.MOVE_TICKS;
 
 	public enum SignalRole {
-		/** Deckungssignal am Gleis */
+		/** protecting signal on the track */
 		COVER,
-		/** Signal einer Straße aus Create-Gleisen */
+		/** signal of a road made of Create tracks */
 		ROAD
 	}
 
@@ -95,11 +95,11 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 	private LinkBehaviour link;
 	private ScrollOptionBehaviour<DirectionFilter> direction;
 	private final CrossingApproachScanner scanner = new CrossingApproachScanner();
-	/** gebundene Create-Signale, relativ zur Steuerung */
+	/** bound Create signals, relative to the controller */
 	private final Map<BlockPos, SignalRole> signals = new LinkedHashMap<>();
 	private int holdTicks;
 	private int scanCooldown;
-	/** Ticks seit dem Einschalten (gedeckelt) */
+	/** Ticks since switching on (capped) */
 	private int activeTicks;
 	private int roadReleaseTicks;
 
@@ -141,7 +141,7 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 				holdTicks = HOLD_TICKS;
 			else
 				holdTicks = Math.max(0, holdTicks - SCAN_INTERVAL);
-			// einmal eingeschaltet, läuft der Ablauf mindestens bis zum Sichern und etwas darüber hinaus
+			// once switched on, the sequence runs at least until secured and a little beyond
 			boolean keepOn = active && activeTicks < SECURE_TICKS + HOLD_TICKS;
 			setActive(holdTicks > 0 || keepOn);
 			if (active && !isActive())
@@ -150,7 +150,7 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 		if (roadReleaseTicks > 0 && !isActive())
 			roadReleaseTicks--;
 
-		// jeden Tick: Create setzt den Eintrag zurück, sobald sich echter Redstone am Signal ändert
+		// every tick: Create resets the entry as soon as real redstone at the signal changes
 		boolean holdCover = isActive() && !isSecured();
 		boolean holdRoad = isActive() || roadReleaseTicks > 0;
 		signals.forEach((offset, role) -> SignalHolds.set(level, worldPosition.offset(offset), worldPosition,
@@ -162,7 +162,7 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 		return state.hasProperty(CrossingControllerBlock.ACTIVE) && state.getValue(CrossingControllerBlock.ACTIVE);
 	}
 
-	/** eingeschaltet und lange genug, dass die Schranken unten sind */
+	/** switched on long enough for the barriers to be down */
 	public boolean isSecured() {
 		return isActive() && activeTicks >= SECURE_TICKS;
 	}
@@ -181,10 +181,10 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 	}
 
 	/**
-	 * Rolle eines Create-Signals weiterschalten: nicht gebunden → Deckungssignal → Straßensignal → nicht
-	 * gebunden.
+	 * Cycle the role of a Create signal: not bound → protecting signal → road signal → not
+	 * bound.
 	 *
-	 * @return die neue Rolle oder null, wenn das Signal nicht mehr gebunden ist
+	 * @return the new role, or null if the signal is no longer bound
 	 */
 	@Nullable
 	public SignalRole cycleSignal(BlockPos signal) {
@@ -201,7 +201,7 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 	}
 
 	private void releaseSignals() {
-		// remove() und onChunkUnloaded() laufen auch auf dem Client; Create-Signale gehören dem Server
+		// remove() and onChunkUnloaded() also run on the client; Create signals belong to the server
 		if (level == null || level.isClientSide)
 			return;
 		for (BlockPos offset : signals.keySet())
@@ -217,7 +217,7 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 	@Override
 	public void onChunkUnloaded() {
 		super.onChunkUnloaded();
-		// sonst blieben die Signale rot, solange niemand die Steuerung lädt
+		// otherwise the signals would stay red as long as nobody loads the controller
 		releaseSignals();
 	}
 
@@ -246,7 +246,7 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 
 	@Override
 	protected AABB createRenderBoundingBox() {
-		// die Markierung auf dem Gleis liegt außerhalb des Blocks
+		// the marker on the track lies outside the block
 		return new AABB(worldPosition).minmax(new AABB(edgePoint.getGlobalPosition()))
 			.inflate(2);
 	}
@@ -282,7 +282,7 @@ public class CrossingControllerBlockEntity extends SmartBlockEntity implements I
 			try {
 				signals.put(offset, SignalRole.valueOf(entry.getString("Role")));
 			} catch (IllegalArgumentException e) {
-				// unbekannte Rolle aus einer anderen Version: Bindung verwerfen
+				// unknown role from another version: drop the binding
 			}
 		}
 		activeTicks = tag.getInt("ActiveTicks");

@@ -18,28 +18,28 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Signalmast, vor dem Signale bündig mit Halterstangen sitzen oder auf den sie gesetzt werden.
- * Es gibt drei Bauformen, siehe {@link Type}. {@link #ROTATION} dreht den Mast in 16 Stufen zu 22,5°
- * im Uhrzeigersinn ab Nord: beim Platzieren in Blickrichtung, danach mit dem Schraubenschlüssel.
- * Signale am Mast drehen mit (siehe {@link #attachmentFor}).
+ * Signal mast that signals sit flush in front of with bracket rods, or that they are placed on.
+ * There are three types, see {@link Type}. {@link #ROTATION} turns the mast in 16 steps of 22.5°
+ * clockwise from north: when placing in the look direction, afterwards with the wrench.
+ * Signals on the mast turn with it (see {@link #attachmentFor}).
  */
 public class SignalMastBlock extends Block implements IWrenchable {
 
 	public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
 
 	public enum Type {
-		/** Standardmast: zwei Platten mit Sprossen dazwischen, bei Stufe 0 nach Nord und Süd. */
+		/** Standard mast: two plates with rungs in between, facing north and south at step 0. */
 		STANDARD(6.5, 5.5, 9.5, 10.5),
-		/** Leichter Mast: ein einzelner Stab. */
+		/** Light mast: a single pole. */
 		LIGHT(6.5, 6.5, 9.5, 9.5),
-		/** Gittermast: breit und quadratisch, Eckstiele mit Streben dazwischen. */
+		/** Lattice mast: wide and square, corner posts with braces in between. */
 		LATTICE(3, 3, 13, 13);
 
 		private final VoxelShape[] shapes = new VoxelShape[16];
 
 		/**
-		 * Grundriss bei Stufe 0 in Pixeln; gedreht wird um die Blockmitte, als Hitbox dient das
-		 * achsparallele Rechteck um den gedrehten Grundriss.
+		 * Footprint at step 0 in pixels; it is rotated around the block center, the hitbox is the
+		 * axis-aligned rectangle around the rotated footprint.
 		 */
 		Type(double x0, double z0, double x1, double z1) {
 			for (int step = 0; step < 16; step++) {
@@ -54,8 +54,8 @@ public class SignalMastBlock extends Block implements IWrenchable {
 	}
 
 	/**
-	 * Montage eines Signals an diesem Mast: Art (bestimmt die Länge der Halterstangen) und Neigung
-	 * gegenüber der Himmelsrichtung des Signals, siehe {@link MountedSignalBlock#TILT}.
+	 * Mounting of a signal on this mast: kind (determines the length of the bracket rods) and tilt
+	 * relative to the signal's cardinal direction, see {@link MountedSignalBlock#TILT}.
 	 */
 	public record Attachment(SignalMount mount, int tilt) {}
 
@@ -72,16 +72,16 @@ public class SignalMastBlock extends Block implements IWrenchable {
 	}
 
 	/**
-	 * Montage eines Signals, das zur Seite {@code towardSignal} vor diesem Mast sitzt. Der Kopf dreht
-	 * zur nächstgelegenen Mastseite; die Neigung ist daher die Maststufe modulo 4.
+	 * Mounting of a signal that sits in front of this mast towards side {@code towardSignal}. The head turns
+	 * to the nearest mast side; the tilt is therefore the mast step modulo 4.
 	 */
 	public Attachment attachmentFor(BlockState state, Direction towardSignal) {
 		int rotation = state.getValue(ROTATION);
 		int tilt = rotation % 4;
 		SignalMount mount = switch (type) {
 			case LATTICE -> SignalMount.MAST_LATTICE;
-			// Standardmast: Platten zeigen in Stufe 0 nach Nord/Süd; die Seite zum Signal (in 22,5°-Stufen)
-			// ist eine Platte, wenn sie um ein Vielfaches von 180° von der Mastvorderseite abweicht
+			// standard mast: plates face north/south at step 0; the side towards the signal (in 22.5° steps)
+			// is a plate if it differs from the front of the mast by a multiple of 180°
 			case STANDARD -> Math.floorMod(faceStep(towardSignal, tilt) - rotation, 8) == 0 ? SignalMount.MAST_PLATE
 				: SignalMount.MAST;
 			case LIGHT -> SignalMount.MAST;
@@ -90,8 +90,8 @@ public class SignalMastBlock extends Block implements IWrenchable {
 	}
 
 	/**
-	 * Richtung der Mastseite zum Signal in 22,5°-Stufen ab Nord: Himmelsrichtung des Signals plus
-	 * gefaltete Neigung.
+	 * Direction of the mast side towards the signal in 22.5° steps from north: cardinal direction of the signal plus
+	 * folded tilt.
 	 */
 	private static int faceStep(Direction towardSignal, int tilt) {
 		int cardinal = switch (towardSignal) {
@@ -110,7 +110,7 @@ public class SignalMastBlock extends Block implements IWrenchable {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		// Blickrichtung des Spielers (Gierwinkel 180° = Nord) auf die nächste 22,5°-Stufe ab Nord
+		// look direction of the player (yaw 180° = north) to the nearest 22.5° step from north
 		return defaultBlockState().setValue(ROTATION, Mth.floor((context.getRotation() - 180) / 22.5 + 0.5) & 15);
 	}
 

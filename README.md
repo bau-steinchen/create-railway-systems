@@ -185,6 +185,115 @@ While active, the controller sends a signal on the frequency of its built-in red
 
 Only connected track is followed, never crossings with other tracks: vehicles on a road made of phantom tracks that crosses the railway are not detected. Warning time and search distance (default 600 blocks) are in the server config (`crossingWarningTime`, `crossingScanDistance`).
 
+## Crafting
+
+Everything can be crafted in survival at the crafting table, mostly from Create parts. The recipe book shows a recipe once you pick up one of its key ingredients (usually the first Create part); JEI/EMI show all recipes.
+
+| Item | Main ingredients |
+|---|---|
+| Signal mast / light signal mast / lattice signal mast (4 each) | Iron sheets / iron bars |
+| H/V main and distant signal | Create train signal, electron tube, dyes, iron sheets, signal mast |
+| Ks main and distant signal | like H/V, with brass sheets |
+| H/V combined, Ks multi-section signal | main signal + distant signal (shapeless) |
+| Sh shunting signal | Create train signal, electron tube, white and red dye, iron sheets |
+| Semaphore signal (1 arm / 2 arms) | Create train signal, andesite alloy, iron sheet, dyes, signal mast / 1-arm signal + iron sheet + dyes |
+| Traffic light mast, pedestrian light | Electron tubes, red/yellow/green dye, iron sheets |
+| Crosswalk light mast | Electron tube, redstone link, blue dye, iron sheets |
+| Traffic light controller | Brass casing, electron tube, comparators, redstone |
+| Traffic light programmer | Electron tube, brass sheet, redstone |
+| St. Andrew's cross (2) | Iron sheet, red and white dye, stick |
+| Level crossing light / flashing light | Electron tube(s), dyes, iron sheets, redstone link |
+| Level crossing barrier | Andesite casing, cogwheel, redstone link, stick, dyes |
+| Level crossing controller | Create train observer, railway casing, redstone link |
+
+The exact patterns are in [`tools/recipes.py`](tools/recipes.py).
+
+### Editing recipes (in the source)
+
+All recipes are defined in **`tools/recipes.py`**. The JSON files under `src/main/resources/data/create_railway_systems/recipe/` and the recipe book unlocks under `.../advancement/recipes/` are generated from it. Don't edit them by hand, the next generator run overwrites them.
+
+1. Change the recipe in `tools/recipes.py`.
+2. Run `python tools/generate_assets.py`.
+3. Rebuild (`./gradlew build`) or restart the test client. In a running world, `/reload` also loads changed recipes.
+
+**Format:**
+
+```python
+# shaped: up to 3 rows of up to 3 characters, space = empty slot, one letter per ingredient
+shaped("hv_main_signal", ["RTG", "ISI", " M "],
+       R=RED, T=TUBE, G=GREEN, I=IRON_SHEET, S=TRACK_SIGNAL, M="signal_mast"),
+
+# shapeless: list of ingredients, repeat an ingredient to need it twice
+shapeless("hv_combined_signal", ["hv_main_signal", "hv_distant_signal"], unlock="hv_main_signal"),
+
+# optional for both: count = number of items crafted (default 1),
+#                    unlock = ingredient that unlocks the recipe in the recipe book
+shaped("signal_mast", ["I", "I", "I"], count=4, I=IRON_SHEET),
+```
+
+**Ingredients:**
+
+| Notation | Meaning | Example |
+|---|---|---|
+| `namespace:item` | an item of any mod | `"create:electron_tube"`, `"minecraft:comparator"` |
+| `#namespace:tag` | any item with this tag | `"#c:dyes/red"`, `"#c:ingots/iron"` |
+| `name` without namespace | an item of this mod | `"signal_mast"` |
+
+Common ingredients are defined as constants at the top of the file (`TUBE`, `TRACK_SIGNAL`, `LINK`, `IRON_SHEET`, `BRASS_SHEET`, `RED` …). Changing a constant changes every recipe that uses it.
+
+**Checks:** The generator aborts with a message if an item of the mod has no recipe or more than one, if a letter in a pattern has no ingredient or an ingredient is not used, or if a pattern is larger than 3×3 or has rows of different length. Example:
+
+```
+Fehler in tools/recipes.py:
+  signal_mast: Zeichen 'X' im Muster hat keine Zutat
+  crossing_controller: kein Rezept
+```
+
+New blocks or items therefore need a recipe in `tools/recipes.py` before the generator runs through.
+
+### Changing recipes without rebuilding (servers, modpacks)
+
+Recipes are normal data files, so a datapack can replace or remove them. Create a folder in `<world>/datapacks/`, e.g. `railway-recipes/`:
+
+```
+railway-recipes/
+  pack.mcmeta
+  data/create_railway_systems/recipe/
+    hv_main_signal.json      replaces the H/V main signal recipe
+    st_andrews_cross.json        removes the St. Andrew's cross recipe
+```
+
+`pack.mcmeta`:
+
+```json
+{ "pack": { "pack_format": 48, "description": "Custom railway recipes" } }
+```
+
+A replacement uses the normal Minecraft format; the generated files in the mod are good templates:
+
+```json
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": ["RTG", " S "],
+  "key": {
+    "R": { "tag": "c:dyes/red" },
+    "G": { "tag": "c:dyes/green" },
+    "T": { "item": "create:electron_tube" },
+    "S": { "item": "create:track_signal" }
+  },
+  "result": { "id": "create_railway_systems:hv_main_signal", "count": 1 }
+}
+```
+
+To remove a recipe, the file only contains a condition that is never met:
+
+```json
+{ "neoforge:conditions": [{ "type": "neoforge:false" }] }
+```
+
+Apply with `/reload`. KubeJS or CraftTweaker work as well.
+
 ## Development
 
 Requires JDK 21 and Python 3.10+ with Pillow (`pip install pillow`).
@@ -194,8 +303,8 @@ Requires JDK 21 and Python 3.10+ with Pillow (`pip install pillow`).
 ./gradlew runClient                            # start test client
 ./gradlew runClient -PquickPlay=<world>        # start test client directly into a singleplayer world
 ./gradlew runServer                            # start test server
-python tools/generate_assets.py                # regenerate models, blockstates, textures, loot tables
-python tools/generate_assets.py --vorlagen     # export the built-in signals as Blockbench templates
+python tools/generate_assets.py                # regenerate models, blockstates, textures, loot tables, recipes
+python tools/generate_assets.py --templates     # export the built-in signals as Blockbench templates
 ```
 
 Blockstates, models and placeholder textures are generated by `tools/generate_assets.py`. Geometry changes belong there (or in a Blockbench model, see below), not in the generated JSON files. The generator deletes models and blockstates it no longer produces.
@@ -204,14 +313,14 @@ Blockstates, models and placeholder textures are generated by `tools/generate_as
 
 A signal head can be designed in [Blockbench](https://www.blockbench.net/). The script generates all variants from it: aspects, mast or wall brackets, the lower/upper half for tall signals, and the overlay indicators at the marked positions.
 
-1. Run `python tools/generate_assets.py --vorlagen`. The built-in signals are written to `tools/models/vorlagen/<block>.json` (not in Git, they contain local texture paths).
+1. Run `python tools/generate_assets.py --templates`. The built-in signals are written to `tools/models/templates/<block>.json` (not in Git, they contain local texture paths).
 2. Open the template in the Blockbench desktop app (*File → Open Model*), project type **Java Block/Item**. On Windows the textures are loaded along with it.
-3. Edit the model and save it with *File → Export → Export Block/Item Model* as `tools/models/<block>.json`, e.g. `tools/models/ks_hauptsignal.json`. The file name must be exactly the block name.
+3. Edit the model and save it with *File → Export → Export Block/Item Model* as `tools/models/<block>.json`, e.g. `tools/models/ks_main_signal.json`. The file name must be exactly the block name.
 4. Run `python tools/generate_assets.py` and start the game.
 
 Without a file in `tools/models/`, the built-in geometry is used.
 
-The signal mast blocks can be replaced the same way with `tools/models/signal_mast.json`, `signal_mast_light.json` or `signal_mast_lattice.json` (no lamps or markers; every element is drawn). Signals without their own `mast` then use the standard mast too, repeated every 16 px and cut to height. Where a screen or sign intersects the mast, the mast is left out at that height. The Mastschild and the overlay boxes move in front of the mast. Wall brackets keep their built-in shape.
+The signal mast blocks can be replaced the same way with `tools/models/signal_mast.json`, `signal_mast_light.json` or `signal_mast_lattice.json` (no lamps or markers; every element is drawn). Signals without their own `mast` then use the standard mast too, repeated every 16 px and cut to height. Where a screen or sign intersects the mast, the mast is left out at that height. The mast sign and the overlay boxes move in front of the mast. Wall brackets keep their built-in shape.
 
 **The names of elements (or their group) control their function:**
 
@@ -220,24 +329,24 @@ The signal mast blocks can be replaced the same way with `tools/models/signal_ma
 | `lamp_<name>` | Lamp. Its **north face** shows the matching lamp texture, on or off, depending on the aspect. The script sets up the glow. |
 | `mast` | Only visible when the signal is free-standing. Without `mast`, the built-in mast is used. |
 | `arm` | Marker only: height (y from–to) of the holder bars to a signal mast and of the side brackets, not rendered itself. |
-| `sockel` | Shunting signal only: base when it is not on a signal mast. On a mast it is replaced by a mast stub up to the top of the base. |
-| `kennlicht`, `zs1`, `zs7` | Marker only: position of the lamps of these overlay indicators. For `zs1`/`zs7`, one element per lamp. |
+| `base` | Shunting signal only: base when it is not on a signal mast. On a mast it is replaced by a mast stub up to the top of the base. |
+| `ident_light`, `zs1`, `zs7` | Marker only: position of the lamps of these overlay indicators. For `zs1`/`zs7`, one element per lamp. |
 | `zs2`, `zs2v`, `zs3`, `zs3v`, `zs6` | Marker only: box of the indicator. The script inserts the housing and symbol in front of it; the Zs8 uses the Zs6 box. |
 | anything else | Solid signal body (screen, hoods, mast plate …) |
 
-A trailing number is allowed (`arm2`, `lamp_red2`, `zs12`), but `mastschild` does not count as `mast`. If a marker is missing, the indicator sits where it is in the built-in model; the script will point this out. A signal's template shows which indicators it has.
+A trailing number is allowed (`arm2`, `lamp_red2`, `zs12`), but `mast_sign` does not count as `mast`. If a marker is missing, the indicator sits where it is in the built-in model; the script will point this out. A signal's template shows which indicators it has.
 
 **Lamp names per block:**
 
 | Block | Lamps |
 |---|---|
-| `hv_hauptsignal` | `lamp_red`, `lamp_green`, `lamp_yellow` |
-| `hv_vorsignal` | `lamp_y_bl`, `lamp_y_tr`, `lamp_g_bl`, `lamp_g_tr` (yellow/green, bottom left/top right) |
-| `hv_kombisignal` | both sets above |
-| `sh_sperrsignal` | `lamp_r_l`, `lamp_r_r`, `lamp_w_bl`, `lamp_w_tr` |
-| `ks_hauptsignal` | `lamp_red`, `lamp_green` |
-| `ks_vorsignal` | `lamp_green`, `lamp_yellow` |
-| `ks_mehrabschnittssignal` | `lamp_red`, `lamp_green`, `lamp_yellow` |
+| `hv_main_signal` | `lamp_red`, `lamp_green`, `lamp_yellow` |
+| `hv_distant_signal` | `lamp_y_bl`, `lamp_y_tr`, `lamp_g_bl`, `lamp_g_tr` (yellow/green, bottom left/top right) |
+| `hv_combined_signal` | both sets above |
+| `sh_shunting_signal` | `lamp_r_l`, `lamp_r_r`, `lamp_w_bl`, `lamp_w_tr` |
+| `ks_main_signal` | `lamp_red`, `lamp_green` |
+| `ks_distant_signal` | `lamp_green`, `lamp_yellow` |
+| `ks_multi_section_signal` | `lamp_red`, `lamp_green`, `lamp_yellow` |
 
 **Rules:**
 
@@ -264,8 +373,13 @@ src/main/java/de/bausteinchen/railwaysystems/
   network/                             Menu packets (client -> server)
   client/                              Overlay renderer for indicators, traffic light renderer, menus, outlines
 tools/generate_assets.py               Asset generator
+tools/recipes.py                       Crafting recipes (input for the generator)
 tools/models/                          Custom Blockbench models and textures (optional)
 ```
+
+## Releases
+
+Versioning, changelog and CurseForge upload are automated, see [RELEASING.md](RELEASING.md).
 
 ## Planned
 

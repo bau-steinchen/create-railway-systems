@@ -14,21 +14,21 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Schaltet ein Bahnübergangs-Lichtzeichen. Eingeschaltet ist es, solange Redstone am Block anliegt oder
- * auf der Frequenz der eingebauten Funkverbindung ein Signal ankommt. Das Lichtzeichen zeigt dann
- * {@link #YELLOW_TICKS} lang Gelb und danach Dauerrot, das Blinklicht sofort rotes Blinken.
+ * Switches a level crossing light. It is on while redstone is applied to the block or
+ * a signal arrives on the frequency of the built-in wireless link. The crossing light then shows
+ * yellow for {@link #YELLOW_TICKS} and steady red afterwards, the flashing light flashes red right away.
  */
 public class CrossingLightBlockEntity extends SmartBlockEntity {
 
-	/** Gelbphase des Lichtzeichens: 3 s wie bei der DB */
+	/** Yellow phase of the crossing light: 3 s as with the DB */
 	public static final int YELLOW_TICKS = 60;
 
 	private int receivedStrength;
-	/** Ticks seit dem Einschalten; -1 = aus */
+	/** Ticks since switching on; -1 = off */
 	private int activeTicks = -1;
 	/**
-	 * Nach dem Laden kommt das Funksignal erst an, wenn auch der Sender geladen ist; so lange nicht
-	 * ausschalten, sonst begänne ein laufender Bahnübergang nach jedem Neuladen von vorn.
+	 * After loading, the wireless signal only arrives once the transmitter is loaded too; do not switch off
+	 * until then, otherwise a running level crossing would start over after every reload.
 	 */
 	private int loadGrace = 20;
 

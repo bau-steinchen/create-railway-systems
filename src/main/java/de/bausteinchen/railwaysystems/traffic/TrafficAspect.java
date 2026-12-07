@@ -5,7 +5,7 @@ import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Begriff einer Straßenampel. Fußgängerampeln kennen nur {@link #OFF}, {@link #RED} und {@link #GREEN}.
+ * Aspect of a traffic light. Pedestrian lights only know {@link #OFF}, {@link #RED} and {@link #GREEN}.
  */
 public enum TrafficAspect implements StringRepresentable {
 	OFF,
@@ -13,11 +13,11 @@ public enum TrafficAspect implements StringRepresentable {
 	RED_YELLOW,
 	GREEN,
 	YELLOW,
-	/** Nachtbetrieb: Gelb blinkt, Verkehr fährt nach Vorfahrtsregeln */
+	/** Night mode: yellow flashes, traffic follows the right-of-way rules */
 	YELLOW_BLINK;
 
 	/**
-	 * Ob Fahrzeuge (Create-Züge) bei diesem Begriff halten müssen.
+	 * Whether vehicles (Create trains) must stop at this aspect.
 	 */
 	public boolean holdsTraffic() {
 		return this == RED || this == RED_YELLOW || this == YELLOW;

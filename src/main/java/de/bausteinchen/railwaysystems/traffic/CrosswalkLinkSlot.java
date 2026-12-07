@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Frequenzfeld der Funkverbindung im Zebrastreifen-Mast: auf der Rückseite des Mastfußes, das erste über
- * dem zweiten wie beim Redstone Link.
+ * Frequency slot of the wireless link in the crosswalk mast: on the back of the mast base, the first above
+ * the second as on the Redstone Link.
  */
 public class CrosswalkLinkSlot extends ValueBoxTransform.Dual {
 
@@ -27,7 +27,7 @@ public class CrosswalkLinkSlot extends ValueBoxTransform.Dual {
 	public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
 		if (!state.hasProperty(AbstractMastBlock.FACING))
 			return null;
-		// knapp hinter der Mastrückseite (Schaft 6..10 px)
+		// just behind the back of the pole (pole 6..10 px)
 		Vec3 location = VecHelper.voxelSpace(8, isFirst() ? 11.5 : 6, 10.25);
 		return VecHelper.rotateCentered(location, AngleHelper.horizontalAngle(back(state)), Axis.Y);
 	}

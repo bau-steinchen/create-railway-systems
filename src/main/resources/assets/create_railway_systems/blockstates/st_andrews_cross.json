@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "create_railway_systems:block/st_andrews_cross"
+    },
+    "facing=east": {
+      "model": "create_railway_systems:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "create_railway_systems:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "create_railway_systems:block/st_andrews_cross",
+      "y": 270
+    }
+  }
+}

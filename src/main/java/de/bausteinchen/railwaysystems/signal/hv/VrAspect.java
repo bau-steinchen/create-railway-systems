@@ -5,16 +5,16 @@ import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Signalbegriffe eines H/V-Vorsignals.
+ * Aspects of an H/V distant signal.
  */
 public enum VrAspect implements StringRepresentable {
-	/** Halt erwarten */
+	/** Expect stop */
 	VR0,
-	/** Fahrt erwarten */
+	/** Expect proceed */
 	VR1,
-	/** Langsamfahrt erwarten */
+	/** Expect reduced speed */
 	VR2,
-	/** Dunkelgeschaltet (Vorsignal am Mast eines Halt zeigenden Hauptsignals) */
+	/** Dark (distant signal on the mast of a main signal showing stop) */
 	DARK;
 
 	@Override

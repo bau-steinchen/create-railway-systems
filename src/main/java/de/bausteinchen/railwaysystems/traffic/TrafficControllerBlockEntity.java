@@ -26,38 +26,38 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Ampel-Steuergerät: läuft den {@link SignalPlan} im Sekundentakt ab und schaltet alle verbundenen
- * Ampeln entsprechend ihrer Signalgruppe. Redstone am Steuergerät schaltet auf Nachtbetrieb
- * (Kfz-Ampeln Gelb blinkend, Fußgängerampeln aus).
+ * Traffic light controller: runs the {@link SignalPlan} every second and switches all connected
+ * traffic lights according to their signal group. Redstone at the controller switches to night mode
+ * (vehicle lights flashing yellow, pedestrian lights off).
  * <p>
- * Kopplung mit dem Bahnübergang über die Funkverbindung hinten (gleiche Frequenz wie die BÜ-Steuerung):
- * Solange der Bahnübergang eingeschaltet ist, zeigen Kfz-Gruppen, die gerade Grün hatten, Gelb und dann
- * Rot, alle anderen Gruppen Rot. Der Umlauf läuft dabei weiter. Danach folgen die Ampeln wieder dem Plan;
- * eine Kfz-Gruppe, deren Grün gerade läuft, zeigt zuerst Rot-Gelb. Der Bahnübergang geht vor Nachtbetrieb.
+ * Coupling with the level crossing via the wireless link on the back (same frequency as the level crossing
+ * controller): while the level crossing is on, vehicle groups that just had green show yellow and then
+ * red, all other groups red. The cycle keeps running meanwhile. Afterwards the traffic lights follow the plan
+ * again; a vehicle group whose green is running shows red-yellow first. The level crossing takes priority over night mode.
  */
 public class TrafficControllerBlockEntity extends SmartBlockEntity {
 
 	private SignalPlan plan = SignalPlan.DEFAULT;
-	/** Ampel (Position relativ zum Steuergerät) -> Index der Signalgruppe */
+	/** traffic light (position relative to the controller) -> index of the signal group */
 	private final Map<BlockPos, Integer> lights = new LinkedHashMap<>();
-	/** Sekunde im Umlauf */
+	/** second in the cycle */
 	private int time;
 	private int ticks;
 	private boolean night;
 	private boolean dirty = true;
 
 	private int receivedStrength;
-	/** Ticks seit Einschalten des Bahnübergangs; -1 = aus */
+	/** Ticks since the level crossing switched on; -1 = off */
 	private int crossingTicks = -1;
-	/** Sekunde im Umlauf, als der Bahnübergang einschaltete */
+	/** Second in the cycle when the level crossing switched on */
 	private int crossingStart;
-	/** Gruppen, die nach dem Bahnübergang noch Rot zeigen, bis der Plan sie regulär freigibt (Bitmaske) */
+	/** Groups that still show red after the level crossing until the plan releases them regularly (bit mask) */
 	private int held;
-	/** Ticks seit Ausschalten des Bahnübergangs */
+	/** Ticks since the level crossing switched off */
 	private int releaseTicks;
 	/**
-	 * Nach dem Laden kommt das Funksignal erst an, wenn auch der Sender geladen ist; so lange einen laufenden
-	 * Bahnübergang nicht beenden.
+	 * After loading, the wireless signal only arrives once the transmitter is loaded too; do not end a running
+	 * level crossing until then.
 	 */
 	private int loadGrace = 20;
 
@@ -67,7 +67,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 
 	@Override
 	public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
-		// Gehäuse wie die BÜ-Steuerung: Felder an derselben Stelle der Rückseite
+		// same housing as the level crossing controller: slots at the same spot on the back
 		behaviours.add(LinkBehaviour.receiver(this,
 			ValueBoxTransform.Dual.makeSlots(first -> new CrossingLinkSlot(first, 12.75f)),
 			strength -> receivedStrength = strength));
@@ -115,17 +115,17 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 			releaseTicks = 0;
 			dirty = true;
 		} else if (crossingTicks >= 0) {
-			// Gelb endet nach der Gelbzeit des Plans
+			// yellow ends after the plan's yellow time
 			if (++crossingTicks == plan.yellow() * 20)
 				dirty = true;
 		} else if (held != 0) {
-			// Rot-Gelb endet nach der Rot-Gelb-Zeit des Plans
+			// red-yellow ends after the plan's red-yellow time
 			if (++releaseTicks == plan.redYellow() * 20)
 				dirty = true;
 		}
 	}
 
-	/** Begriff einer Signalgruppe jetzt; gibt Gruppen nach dem Bahnübergang frei */
+	/** Current aspect of a signal group; releases groups after the level crossing */
 	private TrafficAspect groupAspect(int index) {
 		if (index < 0 || index >= plan.groups()
 			.size())
@@ -137,7 +137,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 			if (pedestrian)
 				return TrafficAspect.RED;
 			TrafficAspect atStart = plan.aspectAt(index, crossingStart);
-			// Grün: volle Gelbzeit; schon Gelb: Gelb läuft nach Plan zu Ende
+			// green: full yellow time; already yellow: yellow runs out according to the plan
 			if (atStart == TrafficAspect.GREEN && crossingTicks < plan.yellow() * 20
 				|| atStart == TrafficAspect.YELLOW && plan.aspectAt(index, time) == TrafficAspect.YELLOW)
 				return TrafficAspect.YELLOW;
@@ -149,7 +149,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 		int bit = 1 << index;
 		if ((held & bit) == 0)
 			return aspect;
-		// nach dem Bahnübergang nie Rot -> Gelb und nie Rot -> Grün
+		// after the level crossing never red -> yellow and never red -> green
 		if (aspect == TrafficAspect.YELLOW)
 			return TrafficAspect.RED;
 		if (aspect == TrafficAspect.GREEN && !pedestrian && releaseTicks < plan.redYellow() * 20)
@@ -182,7 +182,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	}
 
 	/**
-	 * Ob an {@code pos} noch eine Ampel steht, die zu diesem Steuergerät gehört.
+	 * Whether a traffic light belonging to this controller still stands at {@code pos}.
 	 */
 	private boolean isLinkedHere(BlockPos pos) {
 		return level.getBlockEntity(pos) instanceof TrafficLightBlockEntity light
@@ -202,7 +202,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	}
 
 	/**
-	 * Verbundene Ampeln mit absoluter Position.
+	 * Connected traffic lights with absolute position.
 	 */
 	public Map<BlockPos, Integer> getLights() {
 		Map<BlockPos, Integer> result = new LinkedHashMap<>();
@@ -215,9 +215,9 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	}
 
 	/**
-	 * Ampel verbinden. Sie kommt in die erste Gruppe ihrer Art; gibt es keine, wird eine angelegt.
+	 * Connect a traffic light. It goes into the first group of its kind; if there is none, one is created.
 	 *
-	 * @return Index der Gruppe
+	 * @return index of the group
 	 */
 	public int addLight(BlockPos lightPos, boolean pedestrian) {
 		int group = -1;
@@ -262,10 +262,10 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	}
 
 	/**
-	 * Neuen Plan und Gruppenzuordnung aus dem Menü übernehmen. Ampeln, die in {@code assignments} fehlen,
-	 * werden getrennt; neue Ampeln kann das Menü nicht hinzufügen.
+	 * Take over a new plan and group assignment from the menu. Traffic lights missing from {@code assignments}
+	 * are disconnected; the menu cannot add new traffic lights.
 	 *
-	 * @param assignments absolute Ampelposition -> Gruppe
+	 * @param assignments absolute traffic light position -> group
 	 */
 	public void apply(SignalPlan newPlan, Map<BlockPos, Integer> assignments) {
 		plan = newPlan.sanitized();
@@ -291,7 +291,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	@Override
 	public void remove() {
 		super.remove();
-		// Steuergerät abgebaut: Ampeln dunkel schalten und freigeben
+		// controller broken: switch the traffic lights dark and release them
 		if (level != null && !level.isClientSide)
 			lights.keySet()
 				.forEach(offset -> unlink(worldPosition.offset(offset)));
