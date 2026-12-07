@@ -375,6 +375,10 @@ tools/recipes.py                       Crafting recipes (input for the generator
 tools/models/                          Custom Blockbench models and textures (optional)
 ```
 
+## Releases
+
+Versioning, changelog and CurseForge upload are automated, see [RELEASING.md](RELEASING.md).
+
 ## Planned
 
 - Better textures
