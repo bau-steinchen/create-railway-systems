@@ -44,6 +44,7 @@
   "block.create_railway_systems.crossing_light": "Bahnübergangs-Lichtzeichen (Gelb/Rot)",
   "block.create_railway_systems.crossing_flasher": "Bahnübergangs-Blinklicht",
   "block.create_railway_systems.crossing_barrier": "Bahnübergangs-Schranke",
+  "block.create_railway_systems.crossing_boom_collision": "Schrankenbaum",
   "block.create_railway_systems.crossing_controller": "Bahnübergangs-Steuerung",
   "create_railway_systems.barrier.length": "Länge des Schrankenbaums",
   "block.create_railway_systems.traffic_controller": "Ampel-Steuergerät",

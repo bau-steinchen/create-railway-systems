@@ -2,6 +2,7 @@ package de.bausteinchen.railwaysystems.registry;
 
 import de.bausteinchen.railwaysystems.RailwaySystems;
 import de.bausteinchen.railwaysystems.crossing.CrossingBarrierBlock;
+import de.bausteinchen.railwaysystems.crossing.CrossingBarrierCollisionBlock;
 import de.bausteinchen.railwaysystems.crossing.CrossingControllerBlock;
 import de.bausteinchen.railwaysystems.crossing.CrossingLightBlock;
 import de.bausteinchen.railwaysystems.crossing.StAndrewsCrossBlock;
@@ -23,6 +24,7 @@ import de.bausteinchen.railwaysystems.traffic.TrafficMastPoleBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -98,6 +100,17 @@ public class ModBlocks {
 
 	public static final DeferredBlock<CrossingBarrierBlock> CROSSING_BARRIER =
 		BLOCKS.register("crossing_barrier", () -> new CrossingBarrierBlock(signalProperties()));
+
+	/** Invisible collision under the closed barrier boom; no item, no loot, unbreakable */
+	public static final DeferredBlock<CrossingBarrierCollisionBlock> CROSSING_BOOM_COLLISION =
+		BLOCKS.register("crossing_boom_collision", () -> new CrossingBarrierCollisionBlock(BlockBehaviour.Properties.of()
+			.strength(-1, 3600000)
+			.noLootTable()
+			.noOcclusion()
+			.isSuffocating((state, level, pos) -> false)
+			.isViewBlocking((state, level, pos) -> false)
+			.isValidSpawn((state, level, pos, type) -> false)
+			.pushReaction(PushReaction.BLOCK)));
 
 	public static final DeferredBlock<CrossingControllerBlock> CROSSING_CONTROLLER =
 		BLOCKS.register("crossing_controller", () -> new CrossingControllerBlock(signalProperties()));

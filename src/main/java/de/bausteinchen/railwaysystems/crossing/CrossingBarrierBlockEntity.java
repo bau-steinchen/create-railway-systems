@@ -11,6 +11,7 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollVa
 
 import de.bausteinchen.railwaysystems.Config;
 import de.bausteinchen.railwaysystems.registry.ModBlockEntities;
+import de.bausteinchen.railwaysystems.registry.ModBlocks;
 import de.bausteinchen.railwaysystems.registry.ModSounds;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
@@ -27,7 +28,8 @@ import net.minecraft.world.phys.AABB;
  * Barrier drive: when switched on (redstone at the block or wireless link on the back) it lowers the
  * boom after {@link #LOWER_DELAY_TICKS}, so that the crossing light can show yellow and red first; when
  * switched off it raises it right away. The bell rings until the boom is down. The angle runs on server and client alike, so that the server
- * can later know when the barrier is down.
+ * knows when the barrier is down: then it places the {@link CrossingBarrierCollisionBlock collision}
+ * under the boom.
  */
 public class CrossingBarrierBlockEntity extends SmartBlockEntity {
 
@@ -65,7 +67,11 @@ public class CrossingBarrierBlockEntity extends SmartBlockEntity {
 			new CenteredSideValueBoxTransform((state, side) -> side == Direction.UP));
 		length.between(MIN_LENGTH, MAX_LENGTH);
 		length.setValue(DEFAULT_LENGTH);
-		length.withCallback(value -> invalidateRenderBoundingBox());
+		length.withCallback(value -> {
+			invalidateRenderBoundingBox();
+			// remove the old collision; the next tick places the one matching the new length
+			removeCollision();
+		});
 		length.requiresWrench();
 		behaviours.add(length);
 	}
@@ -93,6 +99,8 @@ public class CrossingBarrierBlockEntity extends SmartBlockEntity {
 			if (closed != state.getValue(CrossingBarrierBlock.CLOSED)) {
 				state = state.setValue(CrossingBarrierBlock.CLOSED, closed);
 				level.setBlock(worldPosition, state, 3);
+				if (!closed)
+					removeCollision();
 			}
 		}
 
@@ -109,6 +117,56 @@ public class CrossingBarrierBlockEntity extends SmartBlockEntity {
 		if (!level.isClientSide && activeTicks >= 0 && angle.getValue() > CLOSED + 0.01f
 			&& level.getGameTime() % BELL_INTERVAL == 0 && Config.CROSSING_BELL.get())
 			level.playSound(null, worldPosition, ModSounds.CROSSING_BELL.get(), SoundSource.BLOCKS, 0.8f, 1);
+
+		if (!level.isClientSide && isFullyClosed())
+			placeCollision();
+	}
+
+	/** Direction the closed boom points to from the drive */
+	private Direction boomDirection() {
+		BlockState state = getBlockState();
+		Direction facing = state.getValue(CrossingBarrierBlock.FACING);
+		// seen from the front, left is clockwise next to the front (see CrossingBarrierRenderer)
+		return state.getValue(CrossingBarrierBlock.SIDE) == BarrierSide.LEFT ? facing.getClockWise()
+			: facing.getCounterClockWise();
+	}
+
+	/** Place the collision in the air blocks under the boom; solid blocks are left alone */
+	private void placeCollision() {
+		BlockState collision = ModBlocks.CROSSING_BOOM_COLLISION.get()
+			.defaultBlockState()
+			.setValue(CrossingBarrierCollisionBlock.FACING, getBlockState().getValue(CrossingBarrierBlock.FACING));
+		Direction direction = boomDirection();
+		for (int i = 1; i <= getLength(); i++) {
+			BlockPos pos = worldPosition.relative(direction, i);
+			if (level.isLoaded(pos) && level.getBlockState(pos)
+				.isAir())
+				level.setBlock(pos, collision, 3);
+		}
+	}
+
+	/** Remove the collision under the boom again (collision blocks only) */
+	public void removeCollision() {
+		if (level == null || level.isClientSide)
+			return;
+		Direction direction = boomDirection();
+		for (int i = 1; i <= MAX_LENGTH; i++) {
+			BlockPos pos = worldPosition.relative(direction, i);
+			if (level.isLoaded(pos) && level.getBlockState(pos)
+				.is(ModBlocks.CROSSING_BOOM_COLLISION.get()))
+				level.removeBlock(pos, false);
+		}
+	}
+
+	/** The closed boom lies above {@code pos} */
+	public boolean holdsCollisionAt(BlockPos pos) {
+		if (!isFullyClosed())
+			return false;
+		Direction direction = boomDirection();
+		for (int i = 1; i <= getLength(); i++)
+			if (pos.equals(worldPosition.relative(direction, i)))
+				return true;
+		return false;
 	}
 
 	/** Boom angle in degrees (90 = open, 0 = closed) */

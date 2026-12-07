@@ -1303,7 +1303,7 @@ def cross_board(angle, z0):
 
 def st_andrews_cross_elements():
     # two bars slightly offset one behind the other, so that the faces do not overlap in the middle
-    return [crossing_post(10), cross_board(45, 5.25), cross_board(-45, 6)]
+    return [cross_board(45, 5.25), cross_board(-45, 6)]
 
 
 def crossing_lamp(vy0, size, texture, lit):
@@ -1313,7 +1313,7 @@ def crossing_lamp(vy0, size, texture, lit):
 
 
 def crossing_light_elements(phase):
-    elements = [crossing_post(), box([3, 1, 5.5], [13, 15, 6.5], "#screen", north="#backplate")]
+    elements = [box([3, 1, 5.5], [13, 15, 6.5], "#screen", north="#backplate")]
     for color, y in CROSSING_LAMPS.items():
         lit = phase == color
         elements += crossing_lamp(y, 5, f"#lamp_{color}" if lit else "#lamp_off", lit)
@@ -1322,8 +1322,20 @@ def crossing_light_elements(phase):
 
 def crossing_flasher_elements(phase):
     lit = phase == "red"
-    return [crossing_post(), box([3.5, 3, 5.5], [12.5, 13, 6.5], "#screen", north="#backplate"),
+    return [box([3.5, 3, 5.5], [12.5, 13, 6.5], "#screen", north="#backplate"),
             *crossing_lamp(5, 6, "#lamp_red_blink" if lit else "#lamp_off", lit)]
+
+
+# on a signal mast (CrossingMount): without post, moved to the back block edge, with bracket rods
+# up to the mast. Back centered: screen at z = 6.5, St. Andrew's cross at z = 6.75.
+CROSSING_MOUNTS = ["none", *MAST_MOUNTS]
+
+
+def crossing_mounted(elements, mount, post_height, back, arm_heights):
+    """Level crossing block free on its own post or flush in front of a signal mast."""
+    if mount == "none":
+        return [crossing_post(post_height)] + elements
+    return support(mount, arm_heights) + shift_z(elements, 16 - back)
 
 
 # barrier: pivot of the boom like CrossingBarrierBlock.PIVOT_Y/PIVOT_Z
@@ -1367,16 +1379,24 @@ def controller_elements(active):
 
 
 def generate_crossing():
-    write_json(ASSETS / "models/block/st_andrews_cross.json", crossing_model(st_andrews_cross_elements()))
-    write_json(ASSETS / "blockstates/st_andrews_cross.json", variants([], lambda s: "st_andrews_cross"))
+    for mount in CROSSING_MOUNTS:
+        # one bracket rod at the crossing point of the bars
+        write_json(ASSETS / f"models/block/{model_name('st_andrews_cross', mount)}.json",
+                   crossing_model(crossing_mounted(st_andrews_cross_elements(), mount, 10, 6.75, [(7.5, 9.5)])))
+    write_json(ASSETS / "blockstates/st_andrews_cross.json",
+               variants([("mount", CROSSING_MOUNTS)], lambda s: model_name("st_andrews_cross", s["mount"])))
     write_json(ASSETS / "models/item/st_andrews_cross.json", {"parent": f"{MOD_ID}:block/st_andrews_cross"})
 
-    for block, phases, elements in (("crossing_light", ["off", "yellow", "red"], crossing_light_elements),
-                                    ("crossing_flasher", ["off", "red"], crossing_flasher_elements)):
+    for block, phases, elements, arms in (
+            ("crossing_light", ["off", "yellow", "red"], crossing_light_elements, [(3, 5), (11, 13)]),
+            ("crossing_flasher", ["off", "red"], crossing_flasher_elements, [(4.5, 6.5), (9.5, 11.5)])):
         for phase in phases:
-            write_json(ASSETS / f"models/block/{block}_{phase}.json", crossing_model(elements(phase)))
+            for mount in CROSSING_MOUNTS:
+                write_json(ASSETS / f"models/block/{model_name(f'{block}_{phase}', mount)}.json",
+                           crossing_model(crossing_mounted(elements(phase), mount, 16, 6.5, arms)))
         write_json(ASSETS / f"blockstates/{block}.json",
-                   variants([("phase", phases)], lambda s, b=block: f"{b}_{s['phase']}"))
+                   variants([("phase", phases), ("mount", CROSSING_MOUNTS)],
+                            lambda s, b=block: model_name(f"{b}_{s['phase']}", s["mount"])))
         write_json(ASSETS / f"models/item/{block}.json", {"parent": f"{MOD_ID}:block/{block}_red"})
 
     # controller: control box with status light
@@ -1396,6 +1416,11 @@ def generate_crossing():
                variants([("side", ["left", "right"]), ("closed", ["false", "true"])], lambda s: "crossing_barrier"))
     write_json(ASSETS / "models/block/crossing_boom.json", crossing_model([boom_segment()]))
     write_json(ASSETS / "models/block/crossing_boom_end.json", crossing_model(boom_tip()))
+    # collision under the closed boom: invisible, model only for particles
+    write_json(ASSETS / "models/block/crossing_boom_collision.json",
+               {"textures": {"particle": tex("crossing_boom")}})
+    write_json(ASSETS / "blockstates/crossing_boom_collision.json",
+               {"variants": {"": {"model": f"{MOD_ID}:block/crossing_boom_collision"}}})
     # item: drive with a short horizontal boom to the left
     px, py, pz = BARRIER_PIVOT
     item_boom = box([px, py - 1.25, pz - 0.75], [px + 16, py + 1.25, pz + 0.75], "#boom")
