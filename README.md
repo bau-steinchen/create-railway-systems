@@ -169,7 +169,7 @@ Example intersection, 60 s cycle: K1 (main road) green 0–25, K2 (side road) gr
 
 Both lights sit in front of a black contrast plate with a white border. They are switched on while a redstone signal reaches the block or while their built-in redstone link receiver (two frequency slots on the back of the post) receives a signal. The post runs through the whole block, so a St. Andrew's cross can sit on top and signal masts can go underneath.
 
-**Barrier:** switched like the lights (redstone or the link receiver on the back of the housing). After switching on it waits 5 s (yellow and red phase of the lights), then lowers the boom within 6 s; when switched off it raises it right away. With the wrench, the value box on top sets the boom length (2–8 blocks), clicking the front of the housing moves the boom to the other side, any other face rotates the barrier. While the boom is lowering, the bell rings (can be turned off with `crossingBell` in the server config). The boom is only rendered and has no collision yet.
+**Barrier:** switched like the lights (redstone or the link receiver on the back of the housing). After switching on it waits 5 s (yellow and red phase of the lights), then lowers the boom within 6 s; when switched off it raises it right away. With the wrench, the value box on top sets the boom length (2–8 blocks), clicking the front of the housing moves the boom to the other side, any other face rotates the barrier. While the boom is lowering, the bell rings (can be turned off with `crossingBell` in the server config). The closed boom blocks the road: players and mobs can neither walk through nor jump over it; anyone standing under it while it closes can walk out. Solid blocks in its path are left alone. Open or moving, only the housing has collision.
 
 **Automatic train detection:** Right-click the track at the crossing with the level crossing controller (like a Create track observer), then place the cabinet next to the track. The controller watches the track in both directions and switches on as soon as a train would reach the crossing within the warning time (default 20 s) at its current speed, or while a train is on the crossing. It switches off 2 s after the last car has passed and no other train is approaching. A train that stops in front of the crossing (e.g. at a signal) lets it open again and switches it on once it starts moving. Once switched on, the crossing stays closed at least until the barriers are down, and a train slowly approaching within 100 blocks keeps it closed.
 
@@ -244,9 +244,9 @@ Common ingredients are defined as constants at the top of the file (`TUBE`, `TRA
 **Checks:** The generator aborts with a message if an item of the mod has no recipe or more than one, if a letter in a pattern has no ingredient or an ingredient is not used, or if a pattern is larger than 3×3 or has rows of different length. Example:
 
 ```
-Fehler in tools/recipes.py:
-  signal_mast: Zeichen 'X' im Muster hat keine Zutat
-  crossing_controller: kein Rezept
+Errors in tools/recipes.py:
+  signal_mast: character 'X' in the pattern has no ingredient
+  crossing_controller: no recipe
 ```
 
 New blocks or items therefore need a recipe in `tools/recipes.py` before the generator runs through.
@@ -384,7 +384,7 @@ Versioning, changelog and CurseForge upload are automated, see [RELEASING.md](RE
 ## Planned
 
 - Better textures
-- Level crossings: barrier collision, mounting on masts
+- Level crossings: mounting on masts
 
 ## License
 

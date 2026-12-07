@@ -1396,6 +1396,11 @@ def generate_crossing():
                variants([("side", ["left", "right"]), ("closed", ["false", "true"])], lambda s: "crossing_barrier"))
     write_json(ASSETS / "models/block/crossing_boom.json", crossing_model([boom_segment()]))
     write_json(ASSETS / "models/block/crossing_boom_end.json", crossing_model(boom_tip()))
+    # collision under the closed boom: invisible, model only for particles
+    write_json(ASSETS / "models/block/crossing_boom_collision.json",
+               {"textures": {"particle": tex("crossing_boom")}})
+    write_json(ASSETS / "blockstates/crossing_boom_collision.json",
+               {"variants": {"": {"model": f"{MOD_ID}:block/crossing_boom_collision"}}})
     # item: drive with a short horizontal boom to the left
     px, py, pz = BARRIER_PIVOT
     item_boom = box([px, py - 1.25, pz - 0.75], [px + 16, py + 1.25, pz + 0.75], "#boom")

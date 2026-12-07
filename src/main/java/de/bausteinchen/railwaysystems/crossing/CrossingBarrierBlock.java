@@ -29,7 +29,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * Barrier drive at a level crossing. The boom is only drawn ({@code CrossingBarrierRenderer}) and
  * swings between vertical (open) and horizontal (closed); its length is a value box on top
- * of the drive. {@link #CLOSED} is the target state the block entity derives from redstone or the
+ * of the drive. When closed, invisible {@link CrossingBarrierCollisionBlock collision blocks} lie
+ * under it. {@link #CLOSED} is the target state the block entity derives from redstone or the
  * wireless link.
  * <p>
  * Wrench on the front: boom to the other side; on any other side: rotate.
@@ -74,9 +75,12 @@ public class CrossingBarrierBlock extends Block implements IBE<CrossingBarrierBl
 
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		Level level = context.getLevel();
+		// the boom then points elsewhere: remove the old collision, the next tick places the new one
+		if (!level.isClientSide && level.getBlockEntity(context.getClickedPos()) instanceof CrossingBarrierBlockEntity be)
+			be.removeCollision();
 		if (context.getClickedFace() != state.getValue(FACING))
 			return IWrenchable.super.onWrenched(state, context);
-		Level level = context.getLevel();
 		if (!level.isClientSide) {
 			level.setBlock(context.getClickedPos(), state.setValue(SIDE, state.getValue(SIDE)
 				.opposite()), 3);
@@ -105,6 +109,8 @@ public class CrossingBarrierBlock extends Block implements IBE<CrossingBarrierBl
 
 	@Override
 	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CrossingBarrierBlockEntity be)
+			be.removeCollision();
 		IBE.onRemove(state, level, pos, newState);
 	}
 
