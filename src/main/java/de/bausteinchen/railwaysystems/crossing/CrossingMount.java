@@ -13,9 +13,9 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Montage von Lichtzeichen, Blinklicht und Andreaskreuz an einem Signalmast: wie ein Lichtsignal bündig
- * vor dem Mast, ohne eigenen Pfosten, mit Halterstangen bis an die Mastoberfläche. Nur an ungedrehten
- * Masten (Maststufe Vielfaches von 4); sonst frei aufgestellt.
+ * Mounting of crossing light, flashing light and St. Andrew's cross on a signal mast: like a light signal flush
+ * in front of the mast, without its own post, with bracket rods up to the mast surface. Only on unrotated
+ * masts (mast step a multiple of 4); otherwise free-standing.
  */
 public final class CrossingMount {
 
@@ -24,7 +24,7 @@ public final class CrossingMount {
 
 	private CrossingMount() {}
 
-	/** Gegen die Seite eines Signalmasts gesetzt: zeigt vom Mast weg und hängt daran */
+	/** Placed against the side of a signal mast: faces away from the mast and hangs on it */
 	public static BlockState forPlacement(BlockState state, BlockPlaceContext context) {
 		Direction face = context.getClickedFace();
 		if (face.getAxis()
@@ -35,8 +35,8 @@ public final class CrossingMount {
 	}
 
 	/**
-	 * Mast hinter dem Block geändert (abgebaut, gedreht): Montage neu bestimmen; ohne Mast frei aufgestellt
-	 * wie ein Lichtsignal in derselben Lage
+	 * Mast behind the block changed (broken, rotated): determine the mounting again; without a mast free-standing
+	 * like a light signal in the same position
 	 */
 	public static BlockState update(BlockState state, Direction direction, LevelReader level, BlockPos pos) {
 		if (state.getValue(MOUNT) == SignalMount.NONE || direction != state.getValue(HorizontalDirectionalBlock.FACING)
@@ -45,7 +45,7 @@ public final class CrossingMount {
 		return state.setValue(MOUNT, mountFor(state, level, pos));
 	}
 
-	/** Montage an einem ungedrehten Signalmast hinter dem Block, sonst {@link SignalMount#NONE} */
+	/** Mounting on an unrotated signal mast behind the block, otherwise {@link SignalMount#NONE} */
 	public static SignalMount mountFor(BlockState state, LevelReader level, BlockPos pos) {
 		Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
 		BlockState mast = mastAt(level, pos.relative(facing.getOpposite()));
@@ -60,8 +60,8 @@ public final class CrossingMount {
 	}
 
 	/**
-	 * Box im Modellraum (Front nach Norden) als Formen je Ausrichtung, Index = 2D-Datenwert (Süd, West,
-	 * Nord, Ost).
+	 * Box in model space (front facing north) as shapes per orientation, index = 2D data value (south, west,
+	 * north, east).
 	 */
 	public static VoxelShape[] rotatedBoxes(double x0, double y0, double z0, double x1, double y1, double z1) {
 		VoxelShape[] shapes = new VoxelShape[4];

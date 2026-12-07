@@ -18,8 +18,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
- * Item des Zebrastreifen-Mastes. Ein Klick in die Luft öffnet das Menü für Höhe, Ausladung und
- * Schildhöhe; ein Klick auf einen Block setzt den Mast mit diesen Werten.
+ * Item of the crosswalk mast. A click into the air opens the menu for height, reach and
+ * sign height; a click on a block places the mast with these values.
  */
 public class CrosswalkMastItem extends BlockItem {
 

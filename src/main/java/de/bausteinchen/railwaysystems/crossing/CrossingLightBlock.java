@@ -28,14 +28,14 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Lichtsignal am Bahnübergang. Zwei Bauformen:
+ * Light signal at a level crossing. Two variants:
  * <ul>
- * <li>Lichtzeichen (DB): Gelb über Rot; beim Einschalten erst Gelb, dann Dauerrot</li>
- * <li>Blinklicht: ein rotes Licht, das blinkt (animierte Textur)</li>
+ * <li>Crossing light (DB): yellow above red; when switched on first yellow, then steady red</li>
+ * <li>Flashing light: one red light that flashes (animated texture)</li>
  * </ul>
- * Geschaltet wird über Redstone am Block oder die eingebaute Funkverbindung (Rückseite, am Signalmast
- * seitlich). Der Mast läuft durch den ganzen Block, damit ein Andreaskreuz oder ein Signalmast darauf
- * passt. Gegen einen Signalmast gesetzt hängt es ohne eigenen Mast davor ({@link CrossingMount}).
+ * Switched by redstone at the block or the built-in wireless link (back, at the side on a signal mast).
+ * The mast runs through the whole block, so that a St. Andrew's cross or a signal mast fits on top.
+ * Placed against a signal mast, it hangs in front of it without its own mast ({@link CrossingMount}).
  */
 public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockEntity>, IWrenchable {
 
@@ -47,9 +47,9 @@ public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockE
 	public static final EnumProperty<SignalMount> MOUNT = CrossingMount.MOUNT;
 
 	private static final VoxelShape POST = Block.box(6.5, 0, 6.5, 9.5, 16, 9.5);
-	/** Blende mit Lampen vor dem Mast, Index = 2D-Datenwert der Ausrichtung */
+	/** Screen with lamps in front of the mast, index = 2D data value of the orientation */
 	private static final VoxelShape[] PANELS = CrossingMount.rotatedBoxes(3, 1, 3.5, 13, 15, 6.5);
-	/** An einem Signalmast: Blende an die hintere Blockkante, ohne Pfosten */
+	/** On a signal mast: screen at the back block edge, without post */
 	private static final VoxelShape[] MAST_PANELS = CrossingMount.rotatedBoxes(3, 1, 3.5 + 9.5, 13, 15, 16);
 
 	public CrossingLightBlock(Properties properties) {
@@ -59,8 +59,8 @@ public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockE
 	}
 
 	/**
-	 * true: Blinklicht (nur Rot), false: Lichtzeichen (Gelb, dann Rot). Eine überschriebene Methode statt
-	 * eines Feldes, weil createBlockStateDefinition schon im Konstruktor von Block läuft.
+	 * true: flashing light (red only), false: crossing light (yellow, then red). An overridden method instead
+	 * of a field, because createBlockStateDefinition already runs in the constructor of Block.
 	 */
 	public boolean isBlinker() {
 		return false;
@@ -100,7 +100,7 @@ public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockE
 
 	@Override
 	public BlockState updateAfterWrenched(BlockState newState, UseOnContext context) {
-		// gedreht: hängt nur noch am Mast, wenn hinter der neuen Rückseite einer steht
+		// rotated: only stays on the mast if there is one behind the new back side
 		return newState.setValue(MOUNT, CrossingMount.mountFor(newState, context.getLevel(), context.getClickedPos()));
 	}
 
@@ -142,7 +142,7 @@ public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockE
 		return ModBlockEntities.CROSSING_LIGHT.get();
 	}
 
-	/** Blinklicht: eigene Klasse, weil die Blockzustände schon im Konstruktor von Block feststehen */
+	/** Flashing light: own class, because the block states are fixed in the constructor of Block already */
 	public static class Blinker extends CrossingLightBlock {
 
 		public Blinker(Properties properties) {

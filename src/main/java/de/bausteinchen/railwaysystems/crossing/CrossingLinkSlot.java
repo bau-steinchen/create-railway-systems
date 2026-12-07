@@ -16,15 +16,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Frequenzfeld der Funkverbindung an Bahnübergangs-Blöcken: auf der Rückseite, das erste über dem
- * zweiten wie beim Redstone Link. Hängt der Block an einem Signalmast ({@link CrossingMount}), liegt die
- * Rückseite am Mast; dann sitzen die Felder seitlich neben der Blende (von vorn gesehen links).
+ * Frequency slot of the wireless link on level crossing blocks: on the back, the first above the
+ * second as on the Redstone Link. If the block hangs on a signal mast ({@link CrossingMount}), the back
+ * is against the mast; then the slots sit at the side next to the screen (left as seen from the front).
  */
 public class CrossingLinkSlot extends ValueBoxTransform.Dual {
 
-	/** Lichtzeichen: knapp hinter dem Mast (6,5..9,5 px) */
+	/** Crossing light: just behind the mast (6.5..9.5 px) */
 	public static final float BEHIND_POST = 9.75f;
-	/** Am Signalmast: neben der Blende (x 3..13 px), mittig in ihrer Tiefe (13..16 px) */
+	/** On a signal mast: next to the screen (x 3..13 px), centered in its depth (13..16 px) */
 	private static final float BESIDE_PANEL = 13.25f, PANEL_DEPTH = 14.5f;
 
 	private final float depth;
@@ -34,7 +34,7 @@ public class CrossingLinkSlot extends ValueBoxTransform.Dual {
 	}
 
 	/**
-	 * @param depth Abstand der Felder von der Vorderseite in Pixeln (Modell mit Front nach Norden)
+	 * @param depth distance of the slots from the front in pixels (model facing north)
 	 */
 	public CrossingLinkSlot(boolean first, float depth) {
 		super(first);
@@ -67,7 +67,7 @@ public class CrossingLinkSlot extends ValueBoxTransform.Dual {
 			.getOpposite();
 	}
 
-	/** Seite, auf der im Modellraum +x liegt */
+	/** Side on which +x lies in model space */
 	private static Direction side(BlockState state) {
 		return state.getValue(HorizontalDirectionalBlock.FACING)
 			.getClockWise();

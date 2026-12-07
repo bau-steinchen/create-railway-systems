@@ -18,10 +18,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * Gemeinsame Basis der Ks-Signale. Hauptsignale tragen einen Geschwindigkeitsanzeiger Zs3
- * (per Schraubenschlüssel einstellbar), Vorsignale einen Geschwindigkeitsvoranzeiger Zs3v,
- * der die Geschwindigkeit des nächsten Hauptsignals ankündigt. Beide Werte liegen im
- * Block-Entity und werden vom Overlay-Renderer angezeigt.
+ * Common base of the Ks signals. Main signals carry a speed indicator Zs3
+ * (set with the wrench), distant signals a speed pre-indicator Zs3v,
+ * which announces the speed of the next main signal. Both values live in the
+ * block entity and are displayed by the overlay renderer.
  */
 public abstract class KsSignalBlock extends MountedSignalBlock {
 
@@ -34,8 +34,8 @@ public abstract class KsSignalBlock extends MountedSignalBlock {
 	}
 
 	/**
-	 * Vorsignalbegriff: Ks2 bei Halt, Ks1 blinkend mit Zs3v bei angekündigter Geschwindigkeit.
-	 * Der Zs2v kündigt die Richtung des nächsten Hauptsignals an.
+	 * Distant signal aspect: Ks2 at stop, Ks1 flashing with Zs3v when a speed is announced.
+	 * The Zs2v announces the direction of the next main signal.
 	 */
 	protected static BlockState withDistantAspect(BlockState state, NextSignal next, EnumProperty<KsAspect> aspect,
 		SignalInput input) {
@@ -66,7 +66,7 @@ public abstract class KsSignalBlock extends MountedSignalBlock {
 		if (!hasSpeedIndicator())
 			return super.onWrenched(state, context);
 
-		// Create kennt keine Geschwindigkeiten: Zs3 wird per Schraubenschlüssel vorgegeben
+		// Create has no speeds: Zs3 is set with the wrench
 		Level level = context.getLevel();
 		if (level.isClientSide)
 			return InteractionResult.SUCCESS;

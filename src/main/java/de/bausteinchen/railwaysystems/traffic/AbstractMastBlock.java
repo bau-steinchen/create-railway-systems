@@ -35,21 +35,21 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
- * Fußblock eines Peitschenmastes (Ampelmast, Zebrastreifen-Mast). Darüber stehen
- * {@link TrafficMastPoleBlock}e bis zur eingestellten Höhe; Bogen, Ausleger und Anbauteile zeichnet der
- * TrafficMastRenderer ohne Kollision. Anbauteile zeigen in Richtung {@link #FACING}, zum ankommenden
- * Verkehr.
+ * Base block of a mast arm pole (traffic light mast, crosswalk mast). Above it stand
+ * {@link TrafficMastPoleBlock}s up to the configured height; bend, arm and attachments are drawn by the
+ * TrafficMastRenderer without collision. Attachments face {@link #FACING}, towards the oncoming
+ * traffic.
  */
 public abstract class AbstractMastBlock extends Block implements IBE<TrafficLightBlockEntity>, IWrenchable {
 
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-	/** Größter Radius des Bogens zwischen Mast und Ausleger, in Blöcken */
+	/** Largest radius of the bend between pole and arm, in blocks */
 	public static final double BEND_RADIUS = 2.5;
 
 	/**
-	 * Radius des Bogens bei dieser Ausladung: bei kurzen Auslegern kleiner, damit der Bogen vor der Ampel
-	 * bzw. Leuchte am Auslegerende in die Waagerechte kommt.
+	 * Radius of the bend for this reach: smaller for short arms, so that the bend becomes horizontal before the
+	 * traffic light or lamp at the end of the arm.
 	 */
 	public static double bendRadius(int reach) {
 		return Math.min(BEND_RADIUS, reach - 0.5);
@@ -66,10 +66,10 @@ public abstract class AbstractMastBlock extends Block implements IBE<TrafficLigh
 		super.createBlockStateDefinition(builder.add(FACING));
 	}
 
-	/** Bauform eines neuen Items ohne gespeicherte Einstellung */
+	/** Configuration of a new item without a saved setting */
 	public abstract MastConfig defaultConfig();
 
-	/** Zebrastreifen-Mast (Leuchte und Schild) statt Ampelmast; bestimmt das Menü */
+	/** Crosswalk mast (lamp and sign) instead of traffic light mast; determines the menu */
 	public abstract boolean isCrosswalk();
 
 	public MastConfig getConfig(ItemStack stack) {
@@ -102,9 +102,9 @@ public abstract class AbstractMastBlock extends Block implements IBE<TrafficLigh
 	}
 
 	/**
-	 * Mastschaft auf {@code height} Blöcke (mit Fuß) bringen: fehlende Teile setzen, überzählige entfernen.
+	 * Bring the pole to {@code height} blocks (including the base): place missing parts, remove extra ones.
 	 *
-	 * @return ob der Platz gereicht hat
+	 * @return whether there was enough room
 	 */
 	public static boolean placePole(Level level, BlockPos base, int height) {
 		for (int i = 1; i < height; i++) {
@@ -119,7 +119,7 @@ public abstract class AbstractMastBlock extends Block implements IBE<TrafficLigh
 				.is(ModBlocks.TRAFFIC_MAST_POLE.get()))
 				level.setBlock(base.above(i), ModBlocks.TRAFFIC_MAST_POLE.get()
 					.defaultBlockState(), 3);
-		// höher als nötig: oberste Teile entfernen
+		// taller than needed: remove the topmost parts
 		BlockPos top = base.above(height);
 		while (level.getBlockState(top)
 			.is(ModBlocks.TRAFFIC_MAST_POLE.get())) {
@@ -132,7 +132,7 @@ public abstract class AbstractMastBlock extends Block implements IBE<TrafficLigh
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		// im Kreativmodus keine Fußgängerampeln vom Schaft droppen
+		// in creative mode, do not drop pedestrian lights from the pole
 		if (!level.isClientSide && player.isCreative())
 			TrafficMastPoleBlock.detachAllPedestrians(level, pos);
 		return super.playerWillDestroy(level, pos, state, player);
@@ -141,7 +141,7 @@ public abstract class AbstractMastBlock extends Block implements IBE<TrafficLigh
 	@Override
 	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState,
 		LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-		// Mastschaft entfernt (z. B. durch eine Explosion): ganzer Mast fällt
+		// pole part removed (e.g. by an explosion): the whole mast falls
 		if (direction == Direction.UP && !neighborState.is(ModBlocks.TRAFFIC_MAST_POLE.get()))
 			return Blocks.AIR.defaultBlockState();
 		return state;
@@ -154,7 +154,7 @@ public abstract class AbstractMastBlock extends Block implements IBE<TrafficLigh
 
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-		// Schraubenschlüssel öffnet das Menü für die Bauform
+		// the wrench opens the configuration menu
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		if (level.isClientSide && FMLEnvironment.dist == Dist.CLIENT && level.getBlockEntity(pos) instanceof TrafficLightBlockEntity be)

@@ -17,15 +17,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Zeichnet den Schrankenbaum aus Segmenten von je einem Block Länge ({@link #BOOM}), um den Drehpunkt
- * vorn am Antrieb geschwenkt. Wertefeld und Funkfrequenzen zeichnet der {@link SmartBlockEntityRenderer}.
+ * Draws the barrier boom from segments one block long each ({@link #BOOM}), swung around the pivot
+ * at the front of the drive. Value box and frequency slots are drawn by the {@link SmartBlockEntityRenderer}.
  */
 public class CrossingBarrierRenderer extends SmartBlockEntityRenderer<CrossingBarrierBlockEntity> {
 
-	/** Baumsegment: von x = 0 bis 16 px, mittig um y = 0 und z = 0 (Drehpunkt im Ursprung) */
-	public static final ResourceLocation BOOM = RailwaySystems.asResource("block/bue_schrankenbaum");
-	/** Endstück mit rotem Licht, am Ende des letzten Segments */
-	public static final ResourceLocation BOOM_TIP = RailwaySystems.asResource("block/bue_schrankenbaum_ende");
+	/** Boom segment: from x = 0 to 16 px, centered on y = 0 and z = 0 (pivot at the origin) */
+	public static final ResourceLocation BOOM = RailwaySystems.asResource("block/crossing_boom");
+	/** End piece with red light, at the end of the last segment */
+	public static final ResourceLocation BOOM_TIP = RailwaySystems.asResource("block/crossing_boom_end");
 
 	public CrossingBarrierRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);
@@ -39,7 +39,7 @@ public class CrossingBarrierRenderer extends SmartBlockEntityRenderer<CrossingBa
 		if (!(state.getBlock() instanceof CrossingBarrierBlock))
 			return;
 
-		// Modelle sind mit der Front nach Norden entworfen; der Betrachter vorn sieht +x als "links"
+		// models are designed facing north; a viewer in front sees +x as "left"
 		boolean left = state.getValue(CrossingBarrierBlock.SIDE) == BarrierSide.LEFT;
 		float sign = left ? 1 : -1;
 		VertexConsumer consumer = buffer.getBuffer(RenderType.cutout());
@@ -52,7 +52,7 @@ public class CrossingBarrierRenderer extends SmartBlockEntityRenderer<CrossingBa
 		ms.translate(0.5, CrossingBarrierBlock.PIVOT_Y / 16, CrossingBarrierBlock.PIVOT_Z / 16);
 		ms.mulPose(Axis.ZP.rotationDegrees(sign * be.getAngle(partialTicks)));
 		if (!left)
-			// Segmente zeigen nach +x; zur rechten Seite um die senkrechte Achse durch den Drehpunkt wenden
+			// segments point along +x; turn them to the right side around the vertical axis through the pivot
 			ms.mulPose(Axis.YP.rotationDegrees(180));
 
 		int length = be.getLength();

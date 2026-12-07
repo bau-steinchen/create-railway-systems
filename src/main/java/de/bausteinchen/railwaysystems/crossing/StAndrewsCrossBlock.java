@@ -25,9 +25,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Andreaskreuz (Zeichen 201) auf einem kurzen Mast. Rein dekorativ; mit Signalmasten oder einem
- * Bahnübergangs-Lichtzeichen darunter beliebig hoch. Gegen einen Signalmast gesetzt hängt es ohne eigenen
- * Mast davor ({@link CrossingMount}).
+ * St. Andrew's cross (sign 201) on a short mast. Purely decorative; any height with signal masts or a
+ * level crossing light below. Placed against a signal mast, it hangs in front of it without its own
+ * mast ({@link CrossingMount}).
  */
 public class StAndrewsCrossBlock extends Block implements IWrenchable {
 
@@ -36,9 +36,9 @@ public class StAndrewsCrossBlock extends Block implements IWrenchable {
 	public static final EnumProperty<SignalMount> MOUNT = CrossingMount.MOUNT;
 
 	private static final VoxelShape POST = Block.box(6.5, 0, 6.5, 9.5, 10, 9.5);
-	/** Kreuz vor dem Mast, Index = 2D-Datenwert der Ausrichtung */
+	/** Cross in front of the mast, index = 2D data value of the orientation */
 	private static final VoxelShape[] CROSSES = CrossingMount.rotatedBoxes(1, 1.5, 5.5, 15, 15.5, 6.75);
-	/** An einem Signalmast: Kreuz an der hinteren Blockkante, ohne Pfosten */
+	/** On a signal mast: cross at the back block edge, without post */
 	private static final VoxelShape[] MAST_CROSSES = CrossingMount.rotatedBoxes(1, 1.5, 14.75, 15, 15.5, 16);
 
 	public StAndrewsCrossBlock(Properties properties) {
@@ -66,7 +66,7 @@ public class StAndrewsCrossBlock extends Block implements IWrenchable {
 
 	@Override
 	public BlockState updateAfterWrenched(BlockState newState, UseOnContext context) {
-		// gedreht: hängt nur noch am Mast, wenn hinter der neuen Rückseite einer steht
+		// rotated: only stays on the mast if there is one behind the new back side
 		return newState.setValue(MOUNT, CrossingMount.mountFor(newState, context.getLevel(), context.getClickedPos()));
 	}
 

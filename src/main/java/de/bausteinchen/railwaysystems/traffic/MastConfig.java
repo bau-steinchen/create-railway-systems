@@ -10,14 +10,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
 /**
- * Bauform eines Ampelmastes mit Ausleger.
+ * Configuration of a traffic light mast with an arm.
  *
- * @param height   Höhe des senkrechten Mastes in Blöcken, einschließlich Fußblock; darüber beginnt der Bogen
- * @param reach    Ausladung: waagerechter Abstand von der Mastmitte bis zur Ampel am Auslegerende, in Blöcken
- * @param right    Ausleger zeigt aus Sicht des Fahrers nach rechts statt nach links
- * @param mastHead zusätzlicher Signalgeber unten am Mast (nur Ampelmast)
- * @param signHeight Unterkante des Schildes am Mast über dem Boden, in Blöcken (nur Zebrastreifen-Mast)
- * @param mastHeadHeight Unterkante des Signalgebers am Mast über dem Boden, in Viertelblöcken (nur Ampelmast)
+ * @param height   height of the vertical pole in blocks, including the base block; the bend starts above it
+ * @param reach    reach: horizontal distance from the pole center to the traffic light at the end of the arm, in blocks
+ * @param right    the arm points to the right instead of the left from the driver's view
+ * @param mastHead additional signal head low on the pole (traffic light mast only)
+ * @param signHeight bottom edge of the sign on the pole above the ground, in blocks (crosswalk mast only)
+ * @param mastHeadHeight bottom edge of the signal head on the pole above the ground, in quarter blocks (traffic light mast only)
  */
 public record MastConfig(int height, int reach, boolean right, boolean mastHead, int signHeight, int mastHeadHeight) {
 
@@ -27,7 +27,7 @@ public record MastConfig(int height, int reach, boolean right, boolean mastHead,
 	public static final int MAX_REACH = 16;
 
 	public static final int MIN_SIGN_HEIGHT = 1;
-	/** Viertelblöcke; Unterkante des Signalgebers am Mast */
+	/** quarter blocks; bottom edge of the signal head on the pole */
 	public static final int MIN_MAST_HEAD_HEIGHT = 2;
 	public static final int DEFAULT_MAST_HEAD_HEIGHT = 5;
 
@@ -54,11 +54,11 @@ public record MastConfig(int height, int reach, boolean right, boolean mastHead,
 		MastConfig::new);
 
 	/**
-	 * Werte in die erlaubten Bereiche bringen; Daten vom Client oder aus alten Welten nie ungeprüft übernehmen.
+	 * Clamp values to the allowed ranges; never take data from the client or from old worlds unchecked.
 	 */
 	public MastConfig clamped() {
 		int h = Mth.clamp(height, MIN_HEIGHT, MAX_HEIGHT);
-		// Schild bleibt am senkrechten Mast, unter dem Bogen
+		// the sign stays on the vertical pole, below the bend
 		return new MastConfig(h, Mth.clamp(reach, MIN_REACH, MAX_REACH), right, mastHead,
 			Mth.clamp(signHeight, MIN_SIGN_HEIGHT, maxSignHeight(h)),
 			Mth.clamp(mastHeadHeight, MIN_MAST_HEAD_HEIGHT, maxMastHeadHeight(h)));
@@ -69,14 +69,14 @@ public record MastConfig(int height, int reach, boolean right, boolean mastHead,
 	}
 
 	/**
-	 * Höchste Unterkante des Signalgebers am Mast in Viertelblöcken: er samt Halter (1¼ Blöcke) bleibt
-	 * unter dem Mastende.
+	 * Highest bottom edge of the signal head on the pole in quarter blocks: together with its bracket (1¼ blocks) it stays
+	 * below the top of the pole.
 	 */
 	public static int maxMastHeadHeight(int height) {
 		return height * 4 - 5;
 	}
 
-	/** Unterkante des Signalgebers am Mast in Blöcken */
+	/** bottom edge of the signal head on the pole in blocks */
 	public double mastHeadY() {
 		return mastHeadHeight / 4.0;
 	}

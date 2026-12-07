@@ -10,9 +10,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
- * Zebrastreifen-Mast: Peitschenmast mit einer Leuchte über dem Fußgängerüberweg, die beidseitig das
- * Zeichen 350 trägt, und einem flachen Zeichen 350 am Mast (Bauart wie in Hamburg). Die Leuchte schaltet
- * eine eingebaute Funkverbindung (Create Redstone Link, Empfänger) im Fußblock; {@link #LIT} ist ihr Zustand.
+ * Crosswalk mast: mast arm pole with a lamp above the pedestrian crossing that carries
+ * sign 350 on both sides, and a flat sign 350 on the pole (style as in Hamburg). The lamp is switched by
+ * a built-in wireless link (Create Redstone Link, receiver) in the base block; {@link #LIT} is its state.
  */
 public class CrosswalkMastBlock extends AbstractMastBlock {
 

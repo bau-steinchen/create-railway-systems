@@ -23,8 +23,8 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Bauform aus dem Mast-Menü: ohne Position für das Item in der Hand, mit Position für einen
- * platzierten Mast.
+ * Configuration from the mast menu: without a position for the item in hand, with a position for a
+ * placed mast.
  */
 public record MastConfigPayload(Optional<BlockPos> pos, MastConfig config) implements CustomPacketPayload {
 

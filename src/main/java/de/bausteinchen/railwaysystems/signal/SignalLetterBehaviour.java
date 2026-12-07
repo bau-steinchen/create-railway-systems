@@ -15,8 +15,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Create-Wertefeld für den Buchstaben des Richtungsanzeigers Zs2: 0 = keiner, 1–26 = A–Z.
- * Eigener Typ, eigene Netz-ID und eigener NBT-Schlüssel wie bei {@link SignalOptionBehaviour}.
+ * Create value box for the letter of the route indicator Zs2: 0 = none, 1–26 = A–Z.
+ * Own type, own network ID and own NBT key, as with {@link SignalOptionBehaviour}.
  */
 public class SignalLetterBehaviour extends ScrollValueBehaviour {
 

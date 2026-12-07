@@ -35,8 +35,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * Umrisse in der Welt: Vorschau des Ampelmastes beim Platzieren und, mit dem Ampel-Programmierer, das
- * ausgewählte Steuergerät samt verbundenen Ampeln (Farbe je Signalgruppe).
+ * Outlines in the world: preview of the traffic light mast while placing it and, with the traffic light programmer, the
+ * selected controller with its connected traffic lights (color per signal group).
  */
 @EventBusSubscriber(modid = RailwaySystems.MOD_ID, value = Dist.CLIENT)
 public class TrafficClientEvents {
@@ -62,7 +62,7 @@ public class TrafficClientEvents {
 			return;
 		ClientLevel level = mc.level;
 		BlockPos clicked = hit.getBlockPos();
-		// beim Binden an ein Create-Signal keine Vorschau
+		// no preview while binding to a Create signal
 		if (stack.getItem() instanceof TrafficLightBlockItem && level.getBlockEntity(clicked) instanceof SignalBlockEntity)
 			return;
 		BlockPos pos = level.getBlockState(clicked)
@@ -89,8 +89,8 @@ public class TrafficClientEvents {
 	}
 
 	/**
-	 * Mastschaft, Ausleger, Signalgeber bzw. Leuchte am Auslegerende und (falls vorhanden) Signalgeber
-	 * bzw. Schild am Mast.
+	 * Mast pole, arm, signal head or lamp at the end of the arm and (if present) signal head
+	 * or sign on the pole.
 	 */
 	public static AABB[] previewBoxes(BlockPos pos, Direction facing, MastConfig config, boolean crosswalk) {
 		double side = config.right() ? -1 : 1;
@@ -113,7 +113,7 @@ public class TrafficClientEvents {
 	}
 
 	/**
-	 * Quader im Modellraum (Signalgeber nach Norden) in Weltkoordinaten.
+	 * Box in model space (signal head facing north) in world coordinates.
 	 */
 	private static AABB box(BlockPos pos, Direction facing, double x0, double y0, double z0, double x1, double y1,
 		double z1) {

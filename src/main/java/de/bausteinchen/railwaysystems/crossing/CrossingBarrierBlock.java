@@ -27,12 +27,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Schrankenantrieb am Bahnübergang. Der Baum wird nur gezeichnet ({@code CrossingBarrierRenderer}) und
- * schwenkt zwischen senkrecht (offen) und waagerecht (geschlossen); seine Länge ist ein Wertefeld oben
- * auf dem Antrieb. {@link #CLOSED} ist der Sollzustand, den die Block-Entity aus Redstone bzw.
- * Funkverbindung ableitet.
+ * Barrier drive at a level crossing. The boom is only drawn ({@code CrossingBarrierRenderer}) and
+ * swings between vertical (open) and horizontal (closed); its length is a value box on top
+ * of the drive. When closed, invisible {@link CrossingBarrierCollisionBlock collision blocks} lie
+ * under it. {@link #CLOSED} is the target state the block entity derives from redstone or the
+ * wireless link.
  * <p>
- * Schraubenschlüssel auf die Vorderseite: Baum auf die andere Seite; auf jede andere Seite: drehen.
+ * Wrench on the front: boom to the other side; on any other side: rotate.
  */
 public class CrossingBarrierBlock extends Block implements IBE<CrossingBarrierBlockEntity>, IWrenchable {
 
@@ -40,11 +41,11 @@ public class CrossingBarrierBlock extends Block implements IBE<CrossingBarrierBl
 	public static final EnumProperty<BarrierSide> SIDE = EnumProperty.create("side", BarrierSide.class);
 	public static final BooleanProperty CLOSED = BooleanProperty.create("closed");
 
-	/** Drehpunkt des Baums im Modell mit Front nach Norden (Pixel) */
+	/** Pivot of the boom in the model facing north (pixels) */
 	public static final double PIVOT_Y = 10, PIVOT_Z = 3.25;
 
 	private static final VoxelShape[] SHAPES = {
-		// Süd, West, Nord, Ost (2D-Datenwert): Gehäuse mit Lager vorn
+		// south, west, north, east (2D data value): housing with bearing at the front
 		Block.box(3, 0, 3, 13, 14, 14), Block.box(2, 0, 3, 13, 14, 13),
 		Block.box(3, 0, 2, 13, 14, 13), Block.box(3, 0, 3, 14, 14, 13) };
 
@@ -74,9 +75,12 @@ public class CrossingBarrierBlock extends Block implements IBE<CrossingBarrierBl
 
 	@Override
 	public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+		Level level = context.getLevel();
+		// the boom then points elsewhere: remove the old collision, the next tick places the new one
+		if (!level.isClientSide && level.getBlockEntity(context.getClickedPos()) instanceof CrossingBarrierBlockEntity be)
+			be.removeCollision();
 		if (context.getClickedFace() != state.getValue(FACING))
 			return IWrenchable.super.onWrenched(state, context);
-		Level level = context.getLevel();
 		if (!level.isClientSide) {
 			level.setBlock(context.getClickedPos(), state.setValue(SIDE, state.getValue(SIDE)
 				.opposite()), 3);
@@ -105,6 +109,8 @@ public class CrossingBarrierBlock extends Block implements IBE<CrossingBarrierBl
 
 	@Override
 	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CrossingBarrierBlockEntity be)
+			be.removeCollision();
 		IBE.onRemove(state, level, pos, newState);
 	}
 
