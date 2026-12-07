@@ -5,18 +5,18 @@ import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Signalbegriffe der Ks-Signale.
+ * Aspects of the Ks signals.
  */
 public enum KsAspect implements StringRepresentable {
-	/** Halt */
+	/** Stop */
 	HP0,
-	/** Fahrt */
+	/** Proceed */
 	KS1,
-	/** Fahrt, angezeigte Geschwindigkeit (Zs3v) erwarten */
+	/** Proceed, expect the displayed speed (Zs3v) */
 	KS1_BLINK,
-	/** Halt erwarten */
+	/** Expect stop */
 	KS2,
-	/** Signal abgeschaltet, nur Kennlicht */
+	/** Signal switched off, identification light only */
 	OFF;
 
 	@Override

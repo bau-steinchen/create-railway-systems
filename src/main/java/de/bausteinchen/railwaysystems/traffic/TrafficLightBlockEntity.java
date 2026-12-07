@@ -20,11 +20,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Daten einer Straßenampel: gebundenes Create-Signal, zuständiges Steuergerät und bei Masten die
- * Bauform des Auslegers.
+ * Data of a traffic light: bound Create signal, responsible controller and, for masts, the
+ * configuration of the arm.
  * <p>
- * Zeigt die Ampel Rot, Rot-Gelb oder Gelb, hält sie das gebundene Create-Signal über
- * {@link SignalHolds} geschlossen; Züge halten dann davor.
+ * If the traffic light shows red, red-yellow or yellow, it keeps the bound Create signal closed via
+ * {@link SignalHolds}; trains then stop in front of it.
  */
 public class TrafficLightBlockEntity extends SmartBlockEntity {
 
@@ -52,7 +52,7 @@ public class TrafficLightBlockEntity extends SmartBlockEntity {
 		super.tick();
 		if (level == null || level.isClientSide)
 			return;
-		// jeden Tick: Create setzt den Eintrag zurück, sobald sich echter Redstone am Signal ändert
+		// every tick: Create resets the entry as soon as real redstone at the signal changes
 		updateHold();
 	}
 
@@ -68,7 +68,7 @@ public class TrafficLightBlockEntity extends SmartBlockEntity {
 	}
 
 	private void release() {
-		// remove() und onChunkUnloaded() laufen auch auf dem Client; Create-Signale gehören dem Server
+		// remove() and onChunkUnloaded() also run on the client; Create signals belong to the server
 		if (level == null || level.isClientSide)
 			return;
 		BlockPos target = getTargetPosition();
@@ -85,7 +85,7 @@ public class TrafficLightBlockEntity extends SmartBlockEntity {
 	@Override
 	public void onChunkUnloaded() {
 		super.onChunkUnloaded();
-		// sonst bliebe das Create-Signal rot, solange niemand die Ampel lädt
+		// otherwise the Create signal would stay red as long as nobody loads the traffic light
 		release();
 	}
 
@@ -118,7 +118,7 @@ public class TrafficLightBlockEntity extends SmartBlockEntity {
 	protected AABB createRenderBoundingBox() {
 		if (!(getBlockState().getBlock() instanceof AbstractMastBlock))
 			return super.createRenderBoundingBox();
-		// Ausleger reicht in jede Richtung bis zur Ausladung; Bogen und Ampel ragen über den Mast hinaus
+		// the arm reaches in every direction up to the reach; bend and traffic light stick out beyond the mast
 		int reach = config.reach() + 1;
 		return new AABB(worldPosition).inflate(reach, 0, reach)
 			.expandTowards(0, config.height() + AbstractMastBlock.BEND_RADIUS + 1, 0);

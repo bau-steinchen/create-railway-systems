@@ -9,16 +9,16 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
 
 /**
- * Signalzeitenplan eines Ampel-Steuergeräts: Umlaufzeit und je Signalgruppe ein Grünfenster.
- * Gelb nach dem Grün und Rot-Gelb davor ergänzt der Plan bei Kfz-Gruppen selbst.
+ * Signal timing plan of a traffic light controller: cycle time and one green window per signal group.
+ * The plan adds yellow after green and red-yellow before it for vehicle groups itself.
  * <p>
- * Alle Zeiten in Sekunden. Der Plan ist unveränderlich; das Steuergerät ersetzt ihn als Ganzes.
+ * All times in seconds. The plan is immutable; the controller replaces it as a whole.
  *
- * @param cycle     Umlaufzeit
- * @param yellow    Gelbzeit der Kfz-Gruppen
- * @param redYellow Rot-Gelb-Zeit der Kfz-Gruppen
- * @param clearance Mindestabstand zwischen dem Grünende einer Gruppe und dem Grünbeginn einer
- *                  feindlichen Gruppe (Zwischenzeit, einschließlich Gelb)
+ * @param cycle     cycle time
+ * @param yellow    yellow time of the vehicle groups
+ * @param redYellow red-yellow time of the vehicle groups
+ * @param clearance minimum gap between the end of green of one group and the start of green of a
+ *                  conflicting group (intergreen time, including yellow)
  */
 public record SignalPlan(int cycle, int yellow, int redYellow, int clearance, List<SignalGroup> groups) {
 
@@ -35,7 +35,7 @@ public record SignalPlan(int cycle, int yellow, int redYellow, int clearance, Li
 	}
 
 	/**
-	 * Begriff einer Gruppe in Sekunde {@code t} des Umlaufs.
+	 * Aspect of a group in second {@code t} of the cycle.
 	 */
 	public TrafficAspect aspectAt(int groupIndex, int t) {
 		if (groupIndex < 0 || groupIndex >= groups.size())
@@ -71,9 +71,9 @@ public record SignalPlan(int cycle, int yellow, int redYellow, int clearance, Li
 	}
 
 	/**
-	 * Gruppenpaare, deren Grün sich trotz Feindlichkeit überschneidet oder zu dicht aufeinander folgt.
+	 * Group pairs whose green overlaps or follows too closely despite being conflicting.
 	 *
-	 * @return Paare (i, j) mit i &lt; j
+	 * @return pairs (i, j) with i &lt; j
 	 */
 	public List<int[]> findConflicts() {
 		List<int[]> result = new ArrayList<>();
@@ -86,8 +86,8 @@ public record SignalPlan(int cycle, int yellow, int redYellow, int clearance, Li
 	}
 
 	/**
-	 * Ob Gruppe {@code b} Grün bekommt, während {@code a} noch Grün hat oder ihr Grün weniger als die
-	 * Zwischenzeit zurückliegt.
+	 * Whether group {@code b} gets green while {@code a} is still green or its green ended less than the
+	 * intergreen time ago.
 	 */
 	private boolean followsTooClose(int a, int b) {
 		SignalGroup ga = groups.get(a);
@@ -107,8 +107,8 @@ public record SignalPlan(int cycle, int yellow, int redYellow, int clearance, Li
 	}
 
 	/**
-	 * Werte in die erlaubten Bereiche bringen, Konflikte symmetrisch machen. Pläne vom Client werden
-	 * nur so übernommen.
+	 * Clamp values to the allowed ranges, make conflicts symmetric. Plans from the client are
+	 * only taken over this way.
 	 */
 	public SignalPlan sanitized() {
 		int c = Mth.clamp(cycle, MIN_CYCLE, MAX_CYCLE);
@@ -131,7 +131,7 @@ public record SignalPlan(int cycle, int yellow, int redYellow, int clearance, Li
 			int mask = g.conflictMask() & allBits & ~(1 << i);
 			list.add(new SignalGroup(name, g.pedestrian(), start, end, mask));
 		}
-		// feindlich ist immer gegenseitig
+		// conflicts are always mutual
 		for (int i = 0; i < list.size(); i++)
 			for (int j = 0; j < list.size(); j++)
 				if (list.get(j)
@@ -152,7 +152,7 @@ public record SignalPlan(int cycle, int yellow, int redYellow, int clearance, Li
 	}
 
 	/**
-	 * Gruppe entfernen; Konfliktbits der folgenden Gruppen rücken nach.
+	 * Remove a group; conflict bits of the following groups move up.
 	 */
 	public SignalPlan withoutGroup(int index) {
 		List<SignalGroup> list = new ArrayList<>();

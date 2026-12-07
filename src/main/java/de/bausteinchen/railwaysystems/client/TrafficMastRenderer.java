@@ -35,12 +35,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
- * Zeichnet Bogen, Ausleger und Anbauteile eines Peitschenmastes: beim Ampelmast die Signalgeber, beim
- * Zebrastreifen-Mast Leuchte und Schild. Der Mastschaft selbst besteht aus Blöcken mit eigenem Modell.
- * Die Frequenzfelder der Funkverbindung zeichnet der {@link SmartBlockEntityRenderer}.
+ * Draws the bend, arm and attachments of a mast arm pole: the signal heads on a traffic light mast, lamp
+ * and sign on a crosswalk mast. The pole itself is made of blocks with their own model.
+ * The frequency slots of the wireless link are drawn by the {@link SmartBlockEntityRenderer}.
  * <p>
- * Modellraum wie bei den Signalen: Signalgeber zeigen nach Norden; aus Sicht des Fahrers (blickt nach
- * Süden) ist links +x.
+ * Model space as for the signals: signal heads face north; from the driver's view (looking
+ * south) left is +x.
  */
 public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends SmartBlockEntityRenderer<T> {
 
@@ -52,7 +52,7 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 	public static final ResourceLocation ZEBRA_SIGN = RailwaySystems.asResource("block/traffic/zebra_sign");
 	private static final String[] LAMPS = { "red", "yellow", "green" };
 
-	/** Signalgeber nach vorn gesetzt, damit die Gehäuserückseite (7 px) am Rohr (6..10 px) anliegt */
+	/** Signal head moved forward so that the back of the housing (7 px) touches the pipe (6..10 px) */
 	private static final double HEAD_OFFSET_Z = -1 / 16.0;
 	private static final int BEND_SEGMENTS = 16;
 	private static final Direction[] SIDES = { Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH,
@@ -64,7 +64,7 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 	}
 
 	/**
-	 * Alle Modelle des Renderers, zum Registrieren beim Laden der Modelle.
+	 * All models of the renderer, for registration when models are loaded.
 	 */
 	public static List<ResourceLocation> getModels() {
 		List<ResourceLocation> models = new java.util.ArrayList<>(List.of(BEAM, END_CAP, HEAD, ZEBRA_LAMP, ZEBRA_LAMP_ON, ZEBRA_SIGN));
@@ -100,7 +100,7 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 		double poleTop = config.height();
 		double armY = poleTop + radius;
 
-		// Bogen: Viertelkreis vom Mastende in die Waagerechte
+		// bend: quarter circle from the top of the pole to horizontal
 		double prevX = 0.5;
 		double prevY = poleTop - 0.1;
 		for (int i = 1; i <= BEND_SEGMENTS; i++) {
@@ -112,7 +112,7 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 			prevY = y;
 		}
 
-		// Ausleger bis kurz hinter den Signalgeber
+		// arm up to just behind the signal head
 		double tipX = 0.5 + side * config.reach();
 		double endX = tipX + side * 3 / 16.0;
 		beam(be, ms, consumer, state, facing, prevX, prevY, endX, armY, overlay);
@@ -124,7 +124,7 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 		ms.popPose();
 
 		if (state.getBlock() instanceof CrosswalkMastBlock) {
-			// Leuchte hängt mit dem Halter am Ausleger, Schild sitzt vorn am Schaft
+			// lamp hangs from the arm by its bracket, sign sits at the front of the pole
 			boolean lit = state.getValue(CrosswalkMastBlock.LIT);
 			ms.pushPose();
 			ms.translate(tipX - 0.5, armY - 1, 0);
@@ -138,10 +138,10 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 			ms.popPose();
 		} else if (state.getBlock() instanceof TrafficMastBlock) {
 			TrafficAspect aspect = state.getValue(TrafficMastBlock.ASPECT);
-			// Signalgeber mittig am Ausleger, das Rohr läuft hinter dem Gehäuse durch
+			// signal head centered on the arm, the pipe runs behind the housing
 			head(be, ms, consumer, state, facing, aspect, tipX - 0.5, armY - 0.5, HEAD_OFFSET_Z, overlay);
 			if (config.mastHead())
-				// am Mast, Gehäuserückseite liegt am Schaft an
+				// on the pole, back of the housing touches the pole
 				head(be, ms, consumer, state, facing, aspect, 0, config.mastHeadY(), HEAD_OFFSET_Z, overlay);
 		}
 
@@ -149,8 +149,8 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 	}
 
 	/**
-	 * Gerades Mastrohr von (x0, y0) nach (x1, y1) in der Ebene z = Blockmitte. Das Modell ist ein Rohr von
-	 * einem Block Länge entlang +x, das hier gedreht und gestreckt wird.
+	 * Straight mast pipe from (x0, y0) to (x1, y1) in the plane z = block center. The model is a pipe
+	 * one block long along +x, which is rotated and stretched here.
 	 */
 	private static void beam(TrafficLightBlockEntity be, PoseStack ms, VertexConsumer consumer, BlockState state,
 		Direction facing, double x0, double y0, double x1, double y1, int overlay) {
@@ -159,7 +159,7 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 		double length = Math.sqrt(dx * dx + dy * dy);
 		if (length < 1e-4)
 			return;
-		// etwas länger, damit an den Knicken des Bogens keine Lücken entstehen
+		// slightly longer so that no gaps appear at the kinks of the bend
 		double overlap = 1.5 / 16;
 		ms.pushPose();
 		ms.translate(x0, y0, 0.5);
@@ -180,19 +180,19 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 		for (int i = 0; i < LAMPS.length; i++) {
 			ResourceLocation model = lit[i] && aspect == TrafficAspect.YELLOW_BLINK
 				? RailwaySystems.asResource("block/traffic/kfz_yellow_blink") : lamp(LAMPS[i], lit[i]);
-			// leuchtende Lampen nicht abdunkeln
+			// do not darken lit lamps
 			draw(ms, consumer, state, model, lit[i] ? LightTexture.FULL_BRIGHT : light, overlay, !lit[i]);
 		}
 		ms.popPose();
 	}
 
 	/**
-	 * Licht am Punkt (x, y) des Modellraums (z = Blockmitte), damit Ausleger und Signalgeber nicht das
-	 * Licht des Fußblocks übernehmen.
+	 * Light at point (x, y) of model space (z = block center), so that arm and signal head do not take the
+	 * light of the base block.
 	 */
 	private static int lightAt(TrafficLightBlockEntity be, Direction facing, double x, double y) {
 		double cx = x - 0.5;
-		// Modell +x zeigt bei Signalgebern nach Norden nach Osten, allgemein im Uhrzeigersinn neben FACING
+		// model +x points east for signal heads facing north, in general clockwise next to FACING
 		BlockPos pos = be.getBlockPos()
 			.relative(facing.getClockWise(), Mth.floor(cx + 0.5))
 			.above(Mth.floor(y));
@@ -209,9 +209,9 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 	}
 
 	/**
-	 * Modell mit der Flächenschattierung zeichnen, die Blöcke in der Welt bekommen (oben hell, Seiten dunkler).
-	 * Ohne sie wären Bogen und Ausleger auf allen Seiten so hell wie die Oberseite und wirkten neben dem
-	 * Mastschaft fast weiß. Die Richtung kommt aus der gedrehten Normale, weil die Teile schräg liegen können.
+	 * Draw the model with the face shading that blocks in the world get (top bright, sides darker).
+	 * Without it, bend and arm would be as bright as the top face on all sides and look almost white next
+	 * to the pole. The direction comes from the rotated normal, because the parts can be tilted.
 	 */
 	private static void draw(PoseStack ms, VertexConsumer consumer, BlockState state, ResourceLocation location,
 		int light, int overlay) {
@@ -236,8 +236,8 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 	}
 
 	/**
-	 * Helligkeit wie bei Blöcken (oben 1, unten 0,5, Nord/Süd 0,8, Ost/West 0,6), für schräge Flächen
-	 * nach den Anteilen der Normale gemischt.
+	 * Brightness as for blocks (top 1, bottom 0.5, north/south 0.8, east/west 0.6), mixed by the
+	 * components of the normal for tilted faces.
 	 */
 	private static float shade(PoseStack.Pose pose, Direction direction) {
 		Vector3f n = pose.normal()

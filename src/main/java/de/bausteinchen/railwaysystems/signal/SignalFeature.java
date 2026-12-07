@@ -1,23 +1,23 @@
 package de.bausteinchen.railwaysystems.signal;
 
 /**
- * Zusatzanzeigen, die ein Signal tragen kann. Sie werden nicht über Blockzustände, sondern vom
- * {@code SignalOverlayRenderer} aus den Daten des Block-Entity dargestellt, damit die Zahl der
- * Blockzustände klein bleibt.
+ * Supplementary indicators a signal can carry. They are not drawn via block states but by the
+ * {@code SignalOverlayRenderer} from the block entity's data, so that the number of
+ * block states stays small.
  */
 public enum SignalFeature {
-	/** Geschwindigkeitsanzeiger (weiße Ziffer, per Schraubenschlüssel eingestellt) */
+	/** Speed indicator (white digit, set with the wrench) */
 	ZS3,
-	/** Geschwindigkeitsvoranzeiger (gelbe Ziffer, kündigt das nächste Hauptsignal an) */
+	/** Speed pre-indicator (yellow digit, announces the next main signal) */
 	ZS3V,
-	/** Richtungsanzeiger (weißer Buchstabe, per Redstone ausgelöst) */
+	/** Route indicator (white letter, triggered by redstone) */
 	ZS2,
-	/** Richtungsvoranzeiger (gelber Buchstabe, kündigt den Zs2 des nächsten Hauptsignals an) */
+	/** Route pre-indicator (yellow letter, announces the Zs2 of the next main signal) */
 	ZS2V,
-	/** Ersatzsignal Zs1, Vorsichtsignal Zs7 oder Gegengleis-Ersatzsignal Zs8, per Redstone ausgelöst */
+	/** Substitute signal Zs1, caution signal Zs7 or opposite track substitute signal Zs8, triggered by redstone */
 	ZUSATZ,
-	/** Gegengleisanzeiger */
+	/** Opposite track indicator */
 	ZS6,
-	/** Kennlicht für abgeschaltete Signale */
+	/** Identification light for switched-off signals */
 	KENNLICHT
 }

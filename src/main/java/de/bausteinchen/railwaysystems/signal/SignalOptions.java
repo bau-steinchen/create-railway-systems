@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.gui.AllIcons;
 import de.bausteinchen.railwaysystems.RailwaySystems;
 
 /**
- * Einstellungen eines Hauptsignals, die über Create-Wertefelder gewählt werden.
+ * Settings of a main signal, chosen via Create value boxes.
  */
 public final class SignalOptions {
 
@@ -19,7 +19,7 @@ public final class SignalOptions {
 			.toLowerCase(Locale.ROOT);
 	}
 
-	/** Ausstattung mit Ersatzsignal (Zs1), Vorsichtsignal (Zs7) oder Gegengleis-Ersatzsignal (Zs8) */
+	/** Equipment with substitute signal (Zs1), caution signal (Zs7) or opposite track substitute signal (Zs8) */
 	public enum Zusatz implements INamedIconOptions {
 		NONE(AllIcons.I_NONE),
 		ZS1(AllIcons.I_CONFIRM),
@@ -43,7 +43,7 @@ public final class SignalOptions {
 		}
 	}
 
-	/** Gegengleisanzeiger Zs6 */
+	/** Opposite track indicator Zs6 */
 	public enum Gegengleis implements INamedIconOptions {
 		NONE(AllIcons.I_NONE),
 		ZS6(AllIcons.I_FLIP);
@@ -65,7 +65,7 @@ public final class SignalOptions {
 		}
 	}
 
-	/** Betriebszustand: abgeschaltete Signale zeigen nur das Kennlicht */
+	/** Operating state: switched-off signals only show the identification light */
 	public enum Betrieb implements INamedIconOptions {
 		ACTIVE(AllIcons.I_PLAY),
 		OFF(AllIcons.I_STOP);

@@ -6,15 +6,15 @@ import com.simibubi.create.content.trains.signal.SingleBlockEntityEdgePoint;
 import de.bausteinchen.railwaysystems.RailwaySystems;
 
 /**
- * Gleispunkt eines Bahnübergangs: die Stelle, an der die Straße das Gleis kreuzt. Er trägt keine eigene
- * Logik; die {@link CrossingControllerBlockEntity} sucht von hier aus nach herannahenden Zügen.
+ * Track point of a level crossing: the spot where the road crosses the track. It has no logic of its
+ * own; the {@link CrossingControllerBlockEntity} looks for approaching trains from here.
  */
 public class LevelCrossingPoint extends SingleBlockEntityEdgePoint {
 
 	public static final EdgePointType<LevelCrossingPoint> TYPE =
 		EdgePointType.register(RailwaySystems.asResource("level_crossing"), LevelCrossingPoint::new);
 
-	/** Lädt die Klasse und meldet damit den Gleispunkt-Typ bei Create an (im Mod-Konstruktor aufrufen). */
+	/** Loads the class and thereby registers the track point type with Create (call in the mod constructor). */
 	public static void register() {}
 
 }

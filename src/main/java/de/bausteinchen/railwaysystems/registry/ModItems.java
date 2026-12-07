@@ -69,7 +69,7 @@ public class ModItems {
 	public static final DeferredItem<BlockItem> BUE_LICHTZEICHEN = ITEMS.registerSimpleBlockItem(ModBlocks.BUE_LICHTZEICHEN);
 	public static final DeferredItem<BlockItem> BUE_BLINKLICHT = ITEMS.registerSimpleBlockItem(ModBlocks.BUE_BLINKLICHT);
 	public static final DeferredItem<BlockItem> BUE_SCHRANKE = ITEMS.registerSimpleBlockItem(ModBlocks.BUE_SCHRANKE);
-	/** wird wie ein Create-Gleisbeobachter erst auf das Gleis geklickt und dann daneben gesetzt */
+	/** like a Create track observer, first clicked onto the track and then placed next to it */
 	public static final DeferredItem<TrackTargetingBlockItem> BUE_STEUERUNG = ITEMS.register("bue_steuerung",
 		() -> new TrackTargetingBlockItem(ModBlocks.BUE_STEUERUNG.get(), new Item.Properties(), LevelCrossingPoint.TYPE));
 

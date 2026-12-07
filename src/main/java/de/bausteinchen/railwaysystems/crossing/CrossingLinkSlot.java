@@ -15,12 +15,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Frequenzfeld der Funkverbindung an Bahnübergangs-Blöcken: auf der Rückseite, das erste über dem
- * zweiten wie beim Redstone Link.
+ * Frequency slot of the wireless link on level crossing blocks: on the back, the first above the
+ * second as on the Redstone Link.
  */
 public class CrossingLinkSlot extends ValueBoxTransform.Dual {
 
-	/** Lichtzeichen: knapp hinter dem Mast (6,5..9,5 px) */
+	/** Crossing light: just behind the mast (6.5..9.5 px) */
 	public static final float BEHIND_POST = 9.75f;
 
 	private final float depth;
@@ -30,7 +30,7 @@ public class CrossingLinkSlot extends ValueBoxTransform.Dual {
 	}
 
 	/**
-	 * @param depth Abstand der Felder von der Vorderseite in Pixeln (Modell mit Front nach Norden)
+	 * @param depth distance of the slots from the front in pixels (model facing north)
 	 */
 	public CrossingLinkSlot(boolean first, float depth) {
 		super(first);

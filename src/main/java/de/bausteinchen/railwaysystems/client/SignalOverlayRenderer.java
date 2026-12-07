@@ -34,22 +34,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
- * Zeichnet die Zusatzanzeigen eines Signals (Zs2, Zs2v, Zs3, Zs3v, Zs1/Zs7/Zs8, Zs6, Kennlicht) aus den Daten
- * des Block-Entity, dazu die schwenkenden Flügel der Formsignale. Die Modelle liegen unter
- * {@code block/overlay/<signal>/<teil>} bzw. {@code block/form_arm} und sind wie die Signalmodelle
- * mit dem Schirm nach Norden entworfen.
+ * Draws a signal's supplementary indicators (Zs2, Zs2v, Zs3, Zs3v, Zs1/Zs7/Zs8, Zs6, identification light) from
+ * the block entity's data, plus the swinging arms of semaphore signals. The models are at
+ * {@code block/overlay/<signal>/<part>} or {@code block/form_arm} and, like the signal models, are
+ * designed with the screen facing north.
  */
 public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalBlockEntity> {
 
-	/** Flügelmodell; Drehpunkt bei (8, 8, 8) px, der Flügel zeigt nach -x (vom Zug aus nach rechts). */
+	/** Arm model; pivot at (8, 8, 8) px, the arm points along -x (to the right as seen from the train). */
 	public static final ResourceLocation FORM_ARM = RailwaySystems.asResource("block/form_arm");
-	/** Drehpunkte von Ober- und Unterflügel im Modellraum (Pixel), wie im Asset-Generator. */
+	/** Pivots of the upper and lower arm in model space (pixels), as in the asset generator. */
 	private static final double[][] ARM_PIVOTS = { { 6, 42, 5 }, { 6, 26, 5 } };
 
 	public SignalOverlayRenderer(BlockEntityRendererProvider.Context context) {}
 
 	/**
-	 * Alle Overlay-Modelle eines Signals, zum Registrieren beim Laden der Modelle.
+	 * All overlay models of a signal, for registration when models are loaded.
 	 */
 	public static List<ResourceLocation> getModels(Block block, Set<SignalFeature> features) {
 		List<String> parts = new ArrayList<>();
@@ -67,7 +67,7 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 					for (int n = 1; n <= SignalLetterBehaviour.LETTERS; n++)
 						parts.add(name + "_" + n);
 				}
-				// Zs8 nutzt den Kasten des Zs6
+				// Zs8 uses the Zs6 box
 				case ZUSATZ -> parts.addAll(List.of("zs1_off", "zs1_on", "zs7_off", "zs7_on", "zs8_on"));
 				case ZS6 -> parts.addAll(List.of("zs6_box", "zs6_on"));
 				case KENNLICHT -> parts.addAll(List.of("kennlicht_off", "kennlicht_on"));
@@ -103,14 +103,14 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 		ms.mulPose(Axis.YP.rotationDegrees(-yRotation(state.getValue(MountedSignalBlock.FACING))));
 		ms.translate(-0.5, 0, -0.5);
 		if (state.hasProperty(MountedSignalBlock.MOUNT)) {
-			// am gedrehten Mast dreht der Kopf um die Mastmitte (Modellraum 8/24 px), im Uhrzeigersinn
+			// on a rotated mast the head turns around the mast center (model space 8/24 px), clockwise
 			double tilt = MountedSignalBlock.tiltDegrees(state);
 			if (tilt != 0) {
 				ms.translate(0.5, 0, 1.5);
 				ms.mulPose(Axis.YP.rotationDegrees((float) -tilt));
 				ms.translate(-0.5, 0, -1.5);
 			}
-			// hinten montiert sitzt der Kopf an der Blockkante; die Overlay-Modelle sind mittig modelliert
+			// mounted at the back, the head sits at the block edge; the overlay models are modelled centered
 			ms.translate(0, 0, state.getValue(MountedSignalBlock.MOUNT)
 				.getFlushShift() / 16);
 		}
@@ -144,7 +144,7 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 			draw(ms, consumer, state, model(block, name + (lit ? "_on" : "_off")), lit ? LightTexture.FULL_BRIGHT : light,
 				overlay);
 		}
-		// Zs6 und Zs8 teilen sich einen Kasten: Zs6 leuchtet bei Fahrt, Zs8 blinkt bei Halt
+		// Zs6 and Zs8 share one box: Zs6 lights up on proceed, Zs8 flashes on stop
 		boolean zs6 = features.contains(SignalFeature.ZS6) && be.hasZs6();
 		if (zs6 || zusatz == Zusatz.ZS8) {
 			draw(ms, consumer, state, model(block, "zs6_box"), light, overlay);
@@ -163,8 +163,8 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 	}
 
 	/**
-	 * Flügel um ihren Drehpunkt in die aktuelle (animierte) Stellung drehen; beleuchtet wie der Block,
-	 * in dessen Höhe der Drehpunkt liegt.
+	 * Rotate the arms around their pivot into the current (animated) position; lit like the block
+	 * at the height of the pivot.
 	 */
 	private static void drawArms(LinkedSignalBlockEntity be, FormHauptsignalBlock block, float partialTicks,
 		PoseStack ms, VertexConsumer consumer, int overlay) {
@@ -183,7 +183,7 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 	}
 
 	/**
-	 * Drehung wie im Blockstate ("y"): Nord 0°, Ost 90°, Süd 180°, West 270°, im Uhrzeigersinn.
+	 * Rotation as in the blockstate ("y"): north 0°, east 90°, south 180°, west 270°, clockwise.
 	 */
 	private static float yRotation(Direction facing) {
 		return switch (facing) {

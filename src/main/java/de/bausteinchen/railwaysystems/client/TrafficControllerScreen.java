@@ -26,14 +26,14 @@ import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Menü des Ampel-Steuergeräts mit drei Reitern:
+ * Menu of the traffic light controller with three tabs:
  * <ul>
- * <li>Zeitenplan: Umlaufzeit, Gelb-/Rot-Gelb-/Zwischenzeit und je Signalgruppe das Grünfenster mit
- * Zeitbalken (Linksklick auf den Balken setzt den Grünbeginn, Rechtsklick das Grünende)</li>
- * <li>Konflikte: Matrix der feindlichen Gruppen</li>
- * <li>Ampeln: verbundene Ampeln, ihre Gruppe und Trennen</li>
+ * <li>Timing plan: cycle time, yellow/red-yellow/intergreen time and, per signal group, the green window with
+ * a time bar (left click on the bar sets the start of green, right click the end of green)</li>
+ * <li>Conflicts: matrix of conflicting groups</li>
+ * <li>Traffic lights: connected traffic lights, their group and disconnecting</li>
  * </ul>
- * Änderungen gelten erst mit „Speichern“.
+ * Changes only apply with "Save".
  */
 public class TrafficControllerScreen extends Screen {
 
@@ -41,9 +41,9 @@ public class TrafficControllerScreen extends Screen {
 	private static final int HEIGHT = 236;
 	private static final int ROW = 18;
 	private static final int VISIBLE_ROWS = 6;
-	/** Abstand der ersten Gruppenzeile vom oberen Rand */
+	/** Distance of the first group row from the top edge */
 	private static final int ROWS_TOP = 74;
-	/** Oberkante der Konfliktmatrix */
+	/** Top edge of the conflict matrix */
 	private static final int CONFLICTS_TOP = 56;
 	private static final String KEY = RailwaySystems.MOD_ID + ".traffic_controller.screen.";
 
@@ -56,7 +56,7 @@ public class TrafficControllerScreen extends Screen {
 		PLAN, CONFLICTS, LIGHTS
 	}
 
-	/** Zahlenfeld zwischen zwei Knöpfen; reagiert auch auf das Mausrad */
+	/** Number field between two buttons; also reacts to the mouse wheel */
 	private record ValueSlot(int x, int y, int w, IntSupplier get, IntConsumer set, int min, int max) {
 		boolean contains(double mx, double my) {
 			return mx >= x && mx < x + w && my >= y && my < y + 16;
@@ -89,7 +89,7 @@ public class TrafficControllerScreen extends Screen {
 		return Component.translatable(KEY + key, args);
 	}
 
-	// --- Aufbau ---
+	// --- Layout ---
 
 	@Override
 	protected void init() {
@@ -199,13 +199,13 @@ public class TrafficControllerScreen extends Screen {
 	private void timeSpinner(int x, int y, IntSupplier get, IntConsumer set, int min, int max) {
 		spinner(x, y, get, v -> {
 			set.accept(v);
-			// Umlaufzeit begrenzt die Grünzeiten: Knöpfe neu aufbauen
+			// cycle time limits the green times: rebuild the buttons
 			rebuildWidgets();
 		}, min, max);
 	}
 
 	/**
-	 * Zahlenfeld: [-] Wert [+], 54 px breit. Umschalt-Klick ändert um 5.
+	 * Number field: [-] value [+], 54 px wide. Shift-click changes by 5.
 	 */
 	private void spinner(int x, int y, IntSupplier get, IntConsumer set, int min, int max) {
 		addRenderableWidget(Button.builder(Component.literal("-"), b -> step(get, set, -1, min, max))
@@ -277,7 +277,7 @@ public class TrafficControllerScreen extends Screen {
 		}
 	}
 
-	// --- Änderungen am Arbeitsstand ---
+	// --- Changes to the working copy ---
 
 	private void updateGroup(int index, SignalGroup group) {
 		List<SignalGroup> list = new ArrayList<>(plan.groups());
@@ -317,7 +317,7 @@ public class TrafficControllerScreen extends Screen {
 		onClose();
 	}
 
-	// --- Zeichnen ---
+	// --- Drawing ---
 
 	@Override
 	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -461,7 +461,7 @@ public class TrafficControllerScreen extends Screen {
 				top + 46 + 8 * ROW, 0x9AA4AE);
 	}
 
-	// --- Eingabe ---
+	// --- Input ---
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -471,7 +471,7 @@ public class TrafficControllerScreen extends Screen {
 	}
 
 	/**
-	 * Klick in einen Zeitbalken: links setzt den Grünbeginn, rechts das Grünende auf die Sekunde unter der Maus.
+	 * Click into a time bar: left sets the start of green, right the end of green, to the second under the mouse.
 	 */
 	private boolean clickTimeline(double mouseX, double mouseY, int button) {
 		int x0 = timelineX();

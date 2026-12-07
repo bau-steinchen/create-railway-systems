@@ -17,8 +17,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 
 /**
- * Platziert ein Signal: zuerst per Rechtsklick an ein Create-Signal binden, dann platzieren.
- * Bindung, Reichweitenprüfung und Hervorhebung des Ziels übernimmt Create's {@link ClickToLinkBlockItem}.
+ * Places a signal: first bind it to a Create signal with a right click, then place it.
+ * Binding, range check and highlighting of the target are handled by Create's {@link ClickToLinkBlockItem}.
  */
 public class LinkedSignalBlockItem extends ClickToLinkBlockItem {
 
@@ -33,7 +33,7 @@ public class LinkedSignalBlockItem extends ClickToLinkBlockItem {
 
 	@Override
 	public String getMessageTranslationKey() {
-		// ClickToLinkBlockItem stellt "create." voran
+		// ClickToLinkBlockItem prepends "create."
 		return RailwaySystems.MOD_ID + ".signal";
 	}
 

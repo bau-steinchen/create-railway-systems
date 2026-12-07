@@ -29,8 +29,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Lichtsperrsignal (Zwergsignal) für Rangierfahrten: Sh0 / Sh1. Steht auf einem kleinen Fuß
- * oder, wenn darunter ein {@link SignalMastBlock} steht, direkt auf dem Mast.
+ * Light shunting signal (dwarf signal) for shunting movements: Sh0 / Sh1. Stands on a small base
+ * or, if a {@link SignalMastBlock} is below it, directly on the mast.
  */
 public class ShSperrsignalBlock extends Block implements IBE<LinkedSignalBlockEntity>, IWrenchable, LinkedSignal {
 

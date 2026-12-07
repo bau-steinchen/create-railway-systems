@@ -24,29 +24,29 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Schrankenantrieb: Eingeschaltet (Redstone am Block oder Funkverbindung auf der Rückseite) senkt er den
- * Baum nach {@link #LOWER_DELAY_TICKS}, damit das Lichtzeichen erst Gelb und Rot zeigen kann; beim
- * Ausschalten hebt er ihn sofort. Bis der Baum unten ist, schlägt das Läutewerk. Der Winkel läuft auf Server und Client gleich mit, damit der Server
- * später wissen kann, wann die Schranke unten ist.
+ * Barrier drive: when switched on (redstone at the block or wireless link on the back) it lowers the
+ * boom after {@link #LOWER_DELAY_TICKS}, so that the crossing light can show yellow and red first; when
+ * switched off it raises it right away. The bell rings until the boom is down. The angle runs on server and client alike, so that the server
+ * can later know when the barrier is down.
  */
 public class CrossingBarrierBlockEntity extends SmartBlockEntity {
 
-	/** Wartezeit vom Einschalten bis zum Senken: 3 s Gelb + 2 s Rot */
+	/** Delay from switching on to lowering: 3 s yellow + 2 s red */
 	public static final int LOWER_DELAY_TICKS = 100;
-	/** Dauer einer Bewegung zwischen offen und geschlossen: 6 s */
+	/** Duration of one movement between open and closed: 6 s */
 	public static final int MOVE_TICKS = 120;
-	/** Abstand der Glockenschläge: 2 je Sekunde */
+	/** Interval between bell strokes: 2 per second */
 	public static final int BELL_INTERVAL = 10;
 	public static final int MIN_LENGTH = 2, MAX_LENGTH = 8, DEFAULT_LENGTH = 4;
-	/** Baumwinkel in Grad: offen senkrecht, geschlossen waagerecht */
+	/** Boom angle in degrees: open vertical, closed horizontal */
 	public static final float OPEN = 90, CLOSED = 0;
 
 	private int receivedStrength;
-	/** Ticks seit dem Einschalten; -1 = aus */
+	/** Ticks since switching on; -1 = off */
 	private int activeTicks = -1;
 	/**
-	 * Nach dem Laden kommt das Funksignal erst an, wenn auch der Sender geladen ist; so lange nicht
-	 * ausschalten, sonst begänne ein laufender Bahnübergang nach jedem Neuladen von vorn.
+	 * After loading, the wireless signal only arrives once the transmitter is loaded too; do not switch off
+	 * until then, otherwise a running level crossing would start over after every reload.
 	 */
 	private int loadGrace = 20;
 	private LerpedFloat angle;
@@ -98,20 +98,20 @@ public class CrossingBarrierBlockEntity extends SmartBlockEntity {
 
 		float target = state.getValue(CrossingBarrierBlock.CLOSED) ? CLOSED : OPEN;
 		if (angle == null)
-			// beim Laden sofort in Endstellung; nur Wechsel danach werden animiert
+			// jump to the end position on load; only later changes are animated
 			angle = LerpedFloat.linear()
 				.startWithValue(target);
 		angle.chase(target, (OPEN - CLOSED) / MOVE_TICKS, Chaser.LINEAR);
 		angle.tickChaser();
 
-		// Läutewerk vom Einschalten, bis der Baum unten ist; Spielzeit statt eigenem Zähler, damit alle
-		// Schranken eines Übergangs im Gleichtakt schlagen
+		// bell from switching on until the boom is down; game time instead of an own counter, so that all
+		// barriers of a crossing strike in sync
 		if (!level.isClientSide && activeTicks >= 0 && angle.getValue() > CLOSED + 0.01f
 			&& level.getGameTime() % BELL_INTERVAL == 0 && Config.CROSSING_BELL.get())
 			level.playSound(null, worldPosition, ModSounds.CROSSING_BELL.get(), SoundSource.BLOCKS, 0.8f, 1);
 	}
 
-	/** Baumwinkel in Grad (90 = offen, 0 = geschlossen) */
+	/** Boom angle in degrees (90 = open, 0 = closed) */
 	public float getAngle(float partialTicks) {
 		if (angle == null)
 			return getBlockState().getOptionalValue(CrossingBarrierBlock.CLOSED)
@@ -119,7 +119,7 @@ public class CrossingBarrierBlockEntity extends SmartBlockEntity {
 		return angle.getValue(partialTicks);
 	}
 
-	/** Schranke vollständig geschlossen (Baum unten) */
+	/** Barrier fully closed (boom down) */
 	public boolean isFullyClosed() {
 		return getBlockState().getOptionalValue(CrossingBarrierBlock.CLOSED)
 			.orElse(false) && getAngle(1) <= CLOSED + 0.01f;
@@ -131,7 +131,7 @@ public class CrossingBarrierBlockEntity extends SmartBlockEntity {
 
 	@Override
 	protected AABB createRenderBoundingBox() {
-		// Baum reicht offen nach oben, geschlossen zur Seite
+		// boom reaches up when open, to the side when closed
 		return new AABB(worldPosition).inflate(getLength() + 1);
 	}
 

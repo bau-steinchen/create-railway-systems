@@ -67,12 +67,12 @@ public class ModBlocks {
 		BLOCKS.register("signal_mast_lattice",
 			() -> new SignalMastBlock(SignalMastBlock.Type.LATTICE, signalProperties()));
 
-	// --- Straßenampeln ---
+	// --- Traffic lights ---
 
 	public static final DeferredBlock<TrafficMastBlock> TRAFFIC_MAST =
 		BLOCKS.register("ampel_mast", () -> new TrafficMastBlock(signalProperties()));
 
-	/** Mastschaft über dem Fußblock; hat kein Item und keinen Loot (eine angebaute Fußgängerampel gibt er selbst zurück) */
+	/** Mast pole above the base block; has no item and no loot (it returns an attached pedestrian light itself) */
 	public static final DeferredBlock<TrafficMastPoleBlock> TRAFFIC_MAST_POLE =
 		BLOCKS.register("ampel_mast_schaft", () -> new TrafficMastPoleBlock(signalProperties().noLootTable()));
 
@@ -85,7 +85,7 @@ public class ModBlocks {
 	public static final DeferredBlock<TrafficControllerBlock> TRAFFIC_CONTROLLER =
 		BLOCKS.register("ampel_steuergeraet", () -> new TrafficControllerBlock(signalProperties()));
 
-	// --- Bahnübergang ---
+	// --- Level crossing ---
 
 	public static final DeferredBlock<StAndrewsCrossBlock> ANDREASKREUZ =
 		BLOCKS.register("andreaskreuz", () -> new StAndrewsCrossBlock(signalProperties()));

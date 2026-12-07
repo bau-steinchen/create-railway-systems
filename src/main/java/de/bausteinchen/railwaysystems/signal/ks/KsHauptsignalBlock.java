@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * Ks-Hauptsignal: Hp0 / Ks1, optional mit Zs2, Zs3, Zs1/Zs7/Zs8, Zs6 und Kennlicht.
+ * Ks main signal: Hp0 / Ks1, optionally with Zs2, Zs3, Zs1/Zs7/Zs8, Zs6 and identification light.
  */
 public class KsHauptsignalBlock extends KsSignalBlock {
 

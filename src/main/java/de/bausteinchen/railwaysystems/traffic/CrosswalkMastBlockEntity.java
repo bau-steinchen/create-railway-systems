@@ -12,8 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Zebrastreifen-Mast mit eingebauter Funkverbindung (Empfänger). Die beiden Frequenzfelder sitzen auf der
- * Rückseite des Fußblocks; solange auf der Frequenz ein Redstone-Signal ankommt, leuchtet die Leuchte.
+ * Crosswalk mast with built-in wireless link (receiver). The two frequency slots sit on the
+ * back of the base block; while a redstone signal arrives on the frequency, the lamp is lit.
  */
 public class CrosswalkMastBlockEntity extends TrafficLightBlockEntity {
 

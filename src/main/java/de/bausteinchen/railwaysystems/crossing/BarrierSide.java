@@ -5,8 +5,8 @@ import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Seite, zu der der Schrankenbaum vom Antrieb aus zeigt, gesehen von vorn (vom Straßenverkehr, der auf
- * die Schranke zufährt).
+ * Side the barrier boom points to from the drive, seen from the front (from road traffic
+ * approaching the barrier).
  */
 public enum BarrierSide implements StringRepresentable {
 

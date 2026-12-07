@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * Eigenständiges H/V-Lichtvorsignal: Vr0 / Vr1 / Vr2. Wird an das Create-Signal des
- * angekündigten Hauptsignals gebunden.
+ * Standalone H/V light distant signal: Vr0 / Vr1 / Vr2. It is bound to the Create signal of the
+ * announced main signal.
  */
 public class HvVorsignalBlock extends HvSignalBlock {
 

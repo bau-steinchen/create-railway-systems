@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 /**
- * H/V-Lichthauptsignal: Hp0 / Hp1 / Hp2.
+ * H/V light main signal: Hp0 / Hp1 / Hp2.
  */
 public class HvHauptsignalBlock extends HvSignalBlock {
 

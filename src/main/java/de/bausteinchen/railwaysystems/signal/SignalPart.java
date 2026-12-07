@@ -5,7 +5,7 @@ import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Teil eines drei Blöcke hohen Signals, von unten nach oben.
+ * Part of a three-block-tall signal, from bottom to top.
  */
 public enum SignalPart implements StringRepresentable {
 	LOWER,

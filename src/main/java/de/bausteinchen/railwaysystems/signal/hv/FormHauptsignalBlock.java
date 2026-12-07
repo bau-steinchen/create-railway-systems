@@ -12,9 +12,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 /**
- * Formhauptsignal (H/V), drei Blöcke hoch: einflügelig Hp0/Hp1, zweiflügelig Hp0/Hp1/Hp2. Die
- * Flügel schwenken animiert (gezeichnet vom Overlay-Renderer, siehe {@link #armAngle}); die
- * Laternen für die Nachtzeichen sind Teil des Blockmodells.
+ * Semaphore main signal (H/V), three blocks tall: one arm Hp0/Hp1, two arms Hp0/Hp1/Hp2. The
+ * arms swing animated (drawn by the overlay renderer, see {@link #armAngle}); the
+ * lanterns for the night aspects are part of the block model.
  */
 public class FormHauptsignalBlock extends HvSignalBlock {
 
@@ -43,7 +43,7 @@ public class FormHauptsignalBlock extends HvSignalBlock {
 	@Override
 	public BlockState updateAspect(BlockState state, SignalInput input) {
 		HpAspect aspect = mainAspect(input);
-		// kein Kennlicht; ein Flügel kennt kein Hp2
+		// no identification light; one arm has no Hp2
 		if (aspect == HpAspect.OFF)
 			aspect = HpAspect.HP0;
 		if (arms == 1 && aspect == HpAspect.HP2)
@@ -52,10 +52,10 @@ public class FormHauptsignalBlock extends HvSignalBlock {
 	}
 
 	/**
-	 * Stellung eines Flügels in Grad um die Achse quer zum Gleis, 0 = waagerecht nach rechts (vom Zug
-	 * aus gesehen), negativ = nach oben. Oberflügel (0): Hp0 waagerecht, Fahrt 45° schräg nach oben.
-	 * Unterflügel (1): hängt bei Hp0 senkrecht am Mast, bei Fahrt (Hp1 und Hp2) ebenfalls 45° nach oben;
-	 * Hp1 und Hp2 unterscheidet dann nur die Laterne.
+	 * Position of an arm in degrees around the axis across the track, 0 = horizontal to the right (seen from
+	 * the train), negative = upwards. Upper arm (0): Hp0 horizontal, proceed 45° diagonally up.
+	 * Lower arm (1): hangs vertically along the mast at Hp0, at proceed (Hp1 and Hp2) also 45° up;
+	 * Hp1 and Hp2 are then only told apart by the lantern.
 	 */
 	public static float armAngle(BlockState state, int arm) {
 		HpAspect aspect = state.hasProperty(MAIN_ASPECT) ? state.getValue(MAIN_ASPECT) : HpAspect.HP0;
@@ -67,7 +67,7 @@ public class FormHauptsignalBlock extends HvSignalBlock {
 
 	@Override
 	public Set<SignalFeature> getFeatures() {
-		// Zusatzanzeiger kommen später
+		// supplementary indicators come later
 		return Set.of();
 	}
 
@@ -84,7 +84,7 @@ public class FormHauptsignalBlock extends HvSignalBlock {
 
 	@Override
 	protected boolean wrenchSelectsHp2() {
-		// Hp2 gibt es nur mit zwei Flügeln; sonst dreht der Schraubenschlüssel wie bei den Vorsignalen
+		// Hp2 only exists with two arms; otherwise the wrench rotates as with the distant signals
 		return arms == 2;
 	}
 

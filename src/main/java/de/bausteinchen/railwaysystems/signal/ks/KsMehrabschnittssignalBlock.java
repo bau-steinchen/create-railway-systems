@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * Ks-Mehrabschnittssignal: Haupt- und Vorsignal in einem Schirm (Hp0 / Ks1 / Ks1 blinkend /
- * Ks2). Der Vorsignalbegriff kündigt die Signale am Ende des Blockabschnitts an.
+ * Ks multi-section signal: main and distant signal in one screen (Hp0 / Ks1 / Ks1 flashing /
+ * Ks2). The distant signal aspect announces the signals at the end of the block section.
  */
 public class KsMehrabschnittssignalBlock extends KsSignalBlock {
 

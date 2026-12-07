@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /**
- * Ks-Vorsignal: Ks1 / Ks1 blinkend mit Zs3v / Ks2, dazu Zs2v. Wird an das Create-Signal des angekündigten
- * Hauptsignals gebunden.
+ * Ks distant signal: Ks1 / Ks1 flashing with Zs3v / Ks2, plus Zs2v. It is bound to the Create signal of the announced
+ * main signal.
  */
 public class KsVorsignalBlock extends KsSignalBlock {
 

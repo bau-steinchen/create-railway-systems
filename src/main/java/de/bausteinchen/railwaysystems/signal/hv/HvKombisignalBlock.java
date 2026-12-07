@@ -8,8 +8,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 /**
- * H/V-Hauptsignal mit Vorsignal am Mast. Der Vorsignalteil kündigt das nächste Signal
- * entlang der Strecke an und ist dunkel, solange das Hauptsignal Hp0 zeigt.
+ * H/V main signal with a distant signal on the mast. The distant signal part announces the next signal
+ * along the line and is dark while the main signal shows Hp0.
  */
 public class HvKombisignalBlock extends HvSignalBlock {
 

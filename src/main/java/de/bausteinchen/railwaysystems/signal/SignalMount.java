@@ -8,22 +8,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Befestigung eines Signalschirms: frei auf dem eigenen Mast, bündig an einer Wand ({@link #BACK}),
- * bündig vor einem {@link SignalMastBlock} mit zwei kurzen Halterstangen bis an dessen Oberfläche
- * ({@link #MAST}, {@link #MAST_PLATE}, {@link #MAST_LATTICE}; sie unterscheiden sich nur in der
- * Stangenlänge) oder mit waagerechtem Ausleger an einem seitlichen Nachbarblock. Links/rechts gelten
- * aus Sicht des Betrachters vor dem Schirm.
+ * Mounting of a signal screen: free on its own mast, flush against a wall ({@link #BACK}),
+ * flush in front of a {@link SignalMastBlock} with two short bracket rods up to its surface
+ * ({@link #MAST}, {@link #MAST_PLATE}, {@link #MAST_LATTICE}; they only differ in the
+ * rod length) or with a horizontal bracket arm on a neighbouring block to the side. Left/right are
+ * from the view of an observer in front of the screen.
  */
 public enum SignalMount implements StringRepresentable {
 	NONE(0),
 	BACK(9.5),
 	LEFT(0),
 	RIGHT(0),
-	/** Leichter Mast oder Kante des Standardmasts: Oberfläche 6,5 px hinter der Blockkante. */
+	/** Light mast or edge of the standard mast: surface 6.5 px behind the block edge. */
 	MAST(9.5),
-	/** Platte des Standardmasts: 5,5 px hinter der Blockkante. */
+	/** Plate of the standard mast: 5.5 px behind the block edge. */
 	MAST_PLATE(9.5),
-	/** Streben des Gittermasts: 3,25 px hinter der Blockkante. */
+	/** Braces of the lattice mast: 3.25 px behind the block edge. */
 	MAST_LATTICE(9.5);
 
 	private final double flushShift;
@@ -33,7 +33,7 @@ public enum SignalMount implements StringRepresentable {
 	}
 
 	/**
-	 * Richtung zum tragenden Block, oder null bei freier Aufstellung.
+	 * Direction to the supporting block, or null when free-standing.
 	 */
 	@Nullable
 	public Direction getSupportDirection(Direction facing) {
@@ -46,22 +46,22 @@ public enum SignalMount implements StringRepresentable {
 	}
 
 	/**
-	 * Ob der Schirm bündig an der hinteren Blockkante sitzt statt mittig im Block.
+	 * Whether the screen sits flush at the back block edge instead of centered in the block.
 	 */
 	public boolean isFlush() {
 		return flushShift > 0;
 	}
 
 	/**
-	 * Ob das Signal an einem {@link SignalMastBlock} hängt und dessen Drehung folgt.
+	 * Whether the signal hangs on a {@link SignalMastBlock} and follows its rotation.
 	 */
 	public boolean isMast() {
 		return this == MAST || this == MAST_PLATE || this == MAST_LATTICE;
 	}
 
 	/**
-	 * Versatz des Signalkopfs nach hinten in Pixeln. Mittig montiert endet der Kopf bei z = 6,5;
-	 * hinten montiert an der Blockkante. tools/generate_assets.py nutzt denselben Wert.
+	 * Offset of the signal head to the back in pixels. Mounted centered, the head ends at z = 6.5;
+	 * mounted at the back, at the block edge. tools/generate_assets.py uses the same value.
 	 */
 	public double getFlushShift() {
 		return flushShift;
