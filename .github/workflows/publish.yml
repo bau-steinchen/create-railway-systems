@@ -71,7 +71,7 @@ jobs:
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           files: |
             build/libs/!(*-@(dev|sources|javadoc)).jar
-          name: Create Railway Systems ${{ steps.meta.outputs.version }}
+          name: create-railway-systems-${{ steps.meta.outputs.version }}
           version: ${{ steps.meta.outputs.version }}
           version-type: ${{ steps.meta.outputs.type }}
           changelog-file: release-notes.md
