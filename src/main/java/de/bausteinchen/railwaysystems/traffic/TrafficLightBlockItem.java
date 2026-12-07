@@ -31,9 +31,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
- * Item einer Straßenampel. Wie bei den Eisenbahnsignalen bindet ein Rechtsklick auf ein Create-Signal
- * die Ampel daran; anders als dort ist die Bindung freiwillig. Beim Ampelmast öffnet ein Klick in die
- * Luft das Menü für Höhe und Ausladung.
+ * Item of a traffic light. As with the railway signals, a right click on a Create signal binds
+ * the traffic light to it; unlike there, the binding is optional. For the traffic light mast, a click into the
+ * air opens the menu for height and reach.
  */
 public class TrafficLightBlockItem extends ClickToLinkBlockItem {
 
@@ -47,7 +47,7 @@ public class TrafficLightBlockItem extends ClickToLinkBlockItem {
 
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
-		// Fußgängerampel auf den Schaft eines Ampelmastes: wird dort angebaut statt als eigener Block davor
+		// pedestrian light onto the pole of a traffic light mast: attached there instead of as its own block in front
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		BlockState state = level.getBlockState(pos);
@@ -62,7 +62,7 @@ public class TrafficLightBlockItem extends ClickToLinkBlockItem {
 			TrafficMastPoleBlock.attachPedestrian(level, pos, state, facing);
 			Player player = context.getPlayer();
 			ItemStack stack = context.getItemInHand();
-			// Bindung an ein Create-Signal übernehmen, wie beim Platzieren
+			// take over the binding to a Create signal, as when placing
 			updateCustomBlockEntityTag(level, player, pos, stack);
 			SoundType sound = level.getBlockState(pos)
 				.getSoundType(level, pos, player);
@@ -96,7 +96,7 @@ public class TrafficLightBlockItem extends ClickToLinkBlockItem {
 
 	@Override
 	public String getMessageTranslationKey() {
-		// ClickToLinkBlockItem stellt "create." voran
+		// ClickToLinkBlockItem prepends "create."
 		return RailwaySystems.MOD_ID + ".traffic_light";
 	}
 

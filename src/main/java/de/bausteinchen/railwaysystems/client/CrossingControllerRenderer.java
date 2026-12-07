@@ -15,8 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
 /**
- * Zeichnet die Frequenzfelder der Bahnübergangs-Steuerung und, wie beim Create-Gleisbeobachter, die
- * Markierung des gebundenen Punkts auf dem Gleis.
+ * Draws the frequency slots of the level crossing controller and, like Create's track observer, the
+ * marker of the bound point on the track.
  */
 public class CrossingControllerRenderer extends SmartBlockEntityRenderer<CrossingControllerBlockEntity> {
 
@@ -41,7 +41,7 @@ public class CrossingControllerRenderer extends SmartBlockEntityRenderer<Crossin
 			.translate(targetPosition.subtract(be.getBlockPos()));
 		TrackTargetingBehaviour.render(level, targetPosition, target.getTargetDirection(), target.getTargetBezier(), ms,
 			buffer, light, overlay,
-			// mit Richtungsfilter zeigt der Signal-Pfeil, welche Fahrtrichtung beachtet wird
+			// with a direction filter, the signal arrow shows which direction of travel is watched
 			be.isArrowOnly() ? RenderedTrackOverlayType.SIGNAL : RenderedTrackOverlayType.OBSERVER, 1);
 		ms.popPose();
 	}

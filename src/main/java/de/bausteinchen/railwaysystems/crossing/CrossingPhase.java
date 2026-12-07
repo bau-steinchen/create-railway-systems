@@ -5,8 +5,8 @@ import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Anzeige eines Bahnübergangs-Lichtzeichens: dunkel, Gelb (Vorwarnung) oder Rot. Das Blinklicht kennt
- * nur {@link #OFF} und {@link #RED} (rot blinkend).
+ * Aspect of a level crossing light: dark, yellow (warning) or red. The flashing light only knows
+ * {@link #OFF} and {@link #RED} (flashing red).
  */
 public enum CrossingPhase implements StringRepresentable {
 

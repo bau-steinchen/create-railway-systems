@@ -3,14 +3,14 @@ package de.bausteinchen.railwaysystems.traffic;
 import net.minecraft.nbt.CompoundTag;
 
 /**
- * Signalgruppe eines Steuergeräts: alle Ampeln einer Gruppe zeigen dasselbe.
+ * Signal group of a controller: all traffic lights of a group show the same.
  *
- * @param name         Anzeigename, z. B. "K1" oder "F2"
- * @param pedestrian   Fußgängergruppe (Rot/Grün ohne Gelb)
- * @param greenStart   Grünbeginn in Sekunden ab Umlaufbeginn
- * @param greenEnd     Grünende in Sekunden; kleiner als der Beginn = Grün über das Umlaufende hinaus,
- *                     gleich dem Beginn = nie Grün
- * @param conflictMask Bit i gesetzt = feindlich zu Gruppe i (darf nicht gleichzeitig Grün haben)
+ * @param name         display name, e.g. "K1" or "F2"
+ * @param pedestrian   pedestrian group (red/green without yellow)
+ * @param greenStart   start of green in seconds from the start of the cycle
+ * @param greenEnd     end of green in seconds; less than the start = green across the end of the cycle,
+ *                     equal to the start = never green
+ * @param conflictMask bit i set = conflicting with group i (must not be green at the same time)
  */
 public record SignalGroup(String name, boolean pedestrian, int greenStart, int greenEnd, int conflictMask) {
 

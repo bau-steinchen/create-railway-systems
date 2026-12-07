@@ -8,7 +8,7 @@ import com.simibubi.create.foundation.gui.AllIcons;
 import de.bausteinchen.railwaysystems.RailwaySystems;
 
 /**
- * Einstellungen eines Hauptsignals, die über Create-Wertefelder gewählt werden.
+ * Settings of a main signal, chosen via Create value boxes.
  */
 public final class SignalOptions {
 
@@ -19,8 +19,8 @@ public final class SignalOptions {
 			.toLowerCase(Locale.ROOT);
 	}
 
-	/** Ausstattung mit Ersatzsignal (Zs1), Vorsichtsignal (Zs7) oder Gegengleis-Ersatzsignal (Zs8) */
-	public enum Zusatz implements INamedIconOptions {
+	/** Equipment with substitute signal (Zs1), caution signal (Zs7) or opposite track substitute signal (Zs8) */
+	public enum Supplement implements INamedIconOptions {
 		NONE(AllIcons.I_NONE),
 		ZS1(AllIcons.I_CONFIRM),
 		ZS7(AllIcons.I_PRIORITY_LOW),
@@ -28,7 +28,7 @@ public final class SignalOptions {
 
 		private final AllIcons icon;
 
-		Zusatz(AllIcons icon) {
+		Supplement(AllIcons icon) {
 			this.icon = icon;
 		}
 
@@ -39,18 +39,18 @@ public final class SignalOptions {
 
 		@Override
 		public String getTranslationKey() {
-			return key("zusatz", this);
+			return key("supplement", this);
 		}
 	}
 
-	/** Gegengleisanzeiger Zs6 */
-	public enum Gegengleis implements INamedIconOptions {
+	/** Opposite track indicator Zs6 */
+	public enum OppositeTrack implements INamedIconOptions {
 		NONE(AllIcons.I_NONE),
 		ZS6(AllIcons.I_FLIP);
 
 		private final AllIcons icon;
 
-		Gegengleis(AllIcons icon) {
+		OppositeTrack(AllIcons icon) {
 			this.icon = icon;
 		}
 
@@ -61,18 +61,18 @@ public final class SignalOptions {
 
 		@Override
 		public String getTranslationKey() {
-			return key("gegengleis", this);
+			return key("opposite_track", this);
 		}
 	}
 
-	/** Betriebszustand: abgeschaltete Signale zeigen nur das Kennlicht */
-	public enum Betrieb implements INamedIconOptions {
+	/** Operating state: switched-off signals only show the identification light */
+	public enum Operation implements INamedIconOptions {
 		ACTIVE(AllIcons.I_PLAY),
 		OFF(AllIcons.I_STOP);
 
 		private final AllIcons icon;
 
-		Betrieb(AllIcons icon) {
+		Operation(AllIcons icon) {
 			this.icon = icon;
 		}
 
@@ -83,7 +83,7 @@ public final class SignalOptions {
 
 		@Override
 		public String getTranslationKey() {
-			return key("betrieb", this);
+			return key("operation", this);
 		}
 	}
 

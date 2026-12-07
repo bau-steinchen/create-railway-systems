@@ -23,16 +23,16 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Ampel-Steuergerät: läuft den {@link SignalPlan} im Sekundentakt ab und schaltet alle verbundenen
- * Ampeln entsprechend ihrer Signalgruppe. Redstone am Steuergerät schaltet auf Nachtbetrieb
- * (Kfz-Ampeln Gelb blinkend, Fußgängerampeln aus).
+ * Traffic light controller: runs the {@link SignalPlan} every second and switches all connected
+ * traffic lights according to their signal group. Redstone at the controller switches to night mode
+ * (vehicle lights flashing yellow, pedestrian lights off).
  */
 public class TrafficControllerBlockEntity extends SmartBlockEntity {
 
 	private SignalPlan plan = SignalPlan.DEFAULT;
-	/** Ampel (Position relativ zum Steuergerät) -> Index der Signalgruppe */
+	/** traffic light (position relative to the controller) -> index of the signal group */
 	private final Map<BlockPos, Integer> lights = new LinkedHashMap<>();
-	/** Sekunde im Umlauf */
+	/** second in the cycle */
 	private int time;
 	private int ticks;
 	private boolean night;
@@ -86,7 +86,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	}
 
 	/**
-	 * Ob an {@code pos} noch eine Ampel steht, die zu diesem Steuergerät gehört.
+	 * Whether a traffic light belonging to this controller still stands at {@code pos}.
 	 */
 	private boolean isLinkedHere(BlockPos pos) {
 		return level.getBlockEntity(pos) instanceof TrafficLightBlockEntity light
@@ -106,7 +106,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	}
 
 	/**
-	 * Verbundene Ampeln mit absoluter Position.
+	 * Connected traffic lights with absolute position.
 	 */
 	public Map<BlockPos, Integer> getLights() {
 		Map<BlockPos, Integer> result = new LinkedHashMap<>();
@@ -119,9 +119,9 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	}
 
 	/**
-	 * Ampel verbinden. Sie kommt in die erste Gruppe ihrer Art; gibt es keine, wird eine angelegt.
+	 * Connect a traffic light. It goes into the first group of its kind; if there is none, one is created.
 	 *
-	 * @return Index der Gruppe
+	 * @return index of the group
 	 */
 	public int addLight(BlockPos lightPos, boolean pedestrian) {
 		int group = -1;
@@ -166,10 +166,10 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	}
 
 	/**
-	 * Neuen Plan und Gruppenzuordnung aus dem Menü übernehmen. Ampeln, die in {@code assignments} fehlen,
-	 * werden getrennt; neue Ampeln kann das Menü nicht hinzufügen.
+	 * Take over a new plan and group assignment from the menu. Traffic lights missing from {@code assignments}
+	 * are disconnected; the menu cannot add new traffic lights.
 	 *
-	 * @param assignments absolute Ampelposition -> Gruppe
+	 * @param assignments absolute traffic light position -> group
 	 */
 	public void apply(SignalPlan newPlan, Map<BlockPos, Integer> assignments) {
 		plan = newPlan.sanitized();
@@ -195,7 +195,7 @@ public class TrafficControllerBlockEntity extends SmartBlockEntity {
 	@Override
 	public void remove() {
 		super.remove();
-		// Steuergerät abgebaut: Ampeln dunkel schalten und freigeben
+		// controller broken: switch the traffic lights dark and release them
 		if (level != null && !level.isClientSide)
 			lights.keySet()
 				.forEach(offset -> unlink(worldPosition.offset(offset)));

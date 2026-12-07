@@ -18,44 +18,44 @@ import com.simibubi.create.content.trains.graph.TrackGraph;
 import com.simibubi.create.content.trains.graph.TrackNode;
 
 /**
- * Sucht Züge, die sich einem Bahnübergang nähern oder auf ihm stehen.
+ * Looks for trains approaching a level crossing or standing on it.
  * <p>
- * Vom Gleispunkt aus wird das Gleisnetz in beide Richtungen bis zu einer Höchstentfernung abgelaufen
- * (kürzester Weg zu jedem Knoten, getrennt nach Seite A und B des Übergangs). Gefolgt wird nur echten
- * Gleisverbindungen; Kreuzungen mit anderen Gleisen (z. B. einer Straße aus Phantom-Gleisen) sind in
- * Create keine Verbindungen und werden daher nie betreten.
+ * From the track point, the track network is walked in both directions up to a maximum distance
+ * (shortest path to every node, separately for side A and B of the crossing). Only real track
+ * connections are followed; crossings with other tracks (e.g. a road made of phantom tracks) are not
+ * connections in Create and are therefore never entered.
  * <p>
- * Ein Zug schaltet den Bahnübergang ein, wenn
+ * A train switches the level crossing on if
  * <ul>
- * <li>er sich nähert und ihn bei aktueller Geschwindigkeit innerhalb der Vorwarnzeit erreicht, oder</li>
- * <li>er ihn gerade befährt (Wagen auf beiden Seiten) bzw. ein Drehgestell unmittelbar daran steht.</li>
+ * <li>it is approaching and, at its current speed, reaches it within the warning time, or</li>
+ * <li>it is passing over it right now (cars on both sides) or a bogey stands right next to it.</li>
  * </ul>
- * Ein Zug, der vor dem Übergang steht (z. B. vor einem Signal), zählt nicht; er schaltet ihn erst wieder
- * ein, wenn er anfährt. Ein Zug, der sich langsamer nähert, als es die Vorwarnzeit verlangt, schaltet
- * nicht ein, hält einen bereits eingeschalteten Übergang aber offen, solange er nah genug ist
- * ({@link Result#NEAR}); so bleibt der Übergang z. B. geschlossen, während ein Zug am Deckungssignal anfährt.
+ * A train standing in front of the crossing (e.g. at a signal) does not count; it only switches it on
+ * again when it starts moving. A train approaching slower than the warning time requires does not switch
+ * it on, but keeps a crossing that is already on switched on while it is close enough
+ * ({@link Result#NEAR}); this way the crossing stays closed, e.g. while a train starts at the protecting signal.
  * <p>
- * Mit Richtungsfilter zählen nur Züge, die in Pfeilrichtung des Gleispunkts fahren, also von Seite B
- * (entgegen der Pfeilrichtung) kommen. Create legt den ersten Knoten des Punkts in Pfeilrichtung.
+ * With a direction filter, only trains travelling in the arrow direction of the track point count, i.e. coming
+ * from side B (against the arrow direction). Create puts the point's first node in the arrow direction.
  */
 public class CrossingApproachScanner {
 
-	/** Mindestgeschwindigkeit (Blöcke/Tick), ab der ein Zug als fahrend gilt */
+	/** Minimum speed (blocks/tick) above which a train counts as moving */
 	private static final double MIN_SPEED = 0.01;
-	/** Abstand (Blöcke), ab dem ein Drehgestell als „auf dem Übergang“ gilt */
+	/** Distance (blocks) up to which a bogey counts as "on the crossing" */
 	private static final double ON_CROSSING = 1.5;
-	/** Wegnetz nach so vielen Abfragen neu ablaufen, falls Gleise geändert wurden */
+	/** Walk the path network again after this many queries, in case tracks have changed */
 	private static final int REBUILD_INTERVAL = 5;
 
-	/** Abstand (Blöcke), bis zu dem ein langsam nähernder Zug einen eingeschalteten Übergang offen hält */
+	/** Distance (blocks) up to which a slowly approaching train keeps a crossing that is on switched on */
 	public static final double KEEP_ALIVE_DISTANCE = 100;
 
 	public enum Result {
-		/** kein Zug, der den Übergang betrifft */
+		/** no train affecting the crossing */
 		NONE,
-		/** Zug nähert sich langsam in der Nähe: nur eingeschaltet lassen */
+		/** train approaching slowly nearby: only keep switched on */
 		NEAR,
-		/** einschalten */
+		/** switch on */
 		TRIGGER
 	}
 
@@ -76,9 +76,9 @@ public class CrossingApproachScanner {
 	private int age;
 
 	/**
-	 * @param warningTicks Vorwarnzeit: so lange vor Ankunft eines Zuges wird eingeschaltet
-	 * @param maxDistance  Höchstentfernung der Suche in Blöcken
-	 * @param arrowOnly    nur Züge in Pfeilrichtung des Gleispunkts beachten
+	 * @param warningTicks warning time: switch on this long before a train arrives
+	 * @param maxDistance  maximum search distance in blocks
+	 * @param arrowOnly    only watch trains in the arrow direction of the track point
 	 */
 	public Result scan(@Nullable LevelCrossingPoint point, int warningTicks, double maxDistance, boolean arrowOnly) {
 		TrackGraph current = point == null ? null : findGraph(point);
@@ -100,10 +100,10 @@ public class CrossingApproachScanner {
 			if (distance == null)
 				continue;
 			seen.add(train.id);
-			// alle Züge betrachten, damit lastDistance für jeden aktuell bleibt
+			// look at all trains so that lastDistance stays up to date for each
 			Double previous = lastDistance.put(train.id, Math.max(distance, 0));
 			if (distance < 0) {
-				// befährt den Übergang
+				// passing over the crossing
 				result = Result.TRIGGER;
 				continue;
 			}
@@ -122,8 +122,8 @@ public class CrossingApproachScanner {
 	}
 
 	/**
-	 * Kleinster Abstand des Zuges zum Übergang in Blöcken; negativ, wenn er ihn gerade befährt; null, wenn
-	 * er außerhalb des Suchbereichs ist.
+	 * Smallest distance of the train to the crossing in blocks; negative while it is passing over it; null if
+	 * it is outside the search range.
 	 */
 	@Nullable
 	private Double trainDistance(Train train, boolean arrowOnly) {
@@ -146,7 +146,7 @@ public class CrossingApproachScanner {
 			return null;
 		if (min <= ON_CROSSING)
 			return -1d;
-		// Wagen auf beiden Seiten, die zusammen nicht weiter auseinander liegen als der Zug lang ist
+		// cars on both sides that together are no further apart than the train is long
 		if (minA != Double.MAX_VALUE && minB != Double.MAX_VALUE && minA + minB <= trainLength(train) + 4)
 			return -1d;
 		if (arrowOnly)
@@ -199,7 +199,7 @@ public class CrossingApproachScanner {
 			return;
 		pointPosition = point.getLocationOn(crossingEdge);
 
-		// Dijkstra von beiden Enden der Kante aus, auf der der Übergang liegt
+		// Dijkstra from both ends of the edge the crossing lies on
 		PriorityQueue<Visit> queue = new PriorityQueue<>((x, y) -> Double.compare(x.distance(), y.distance()));
 		queue.add(new Visit(nodeA, pointPosition, true));
 		queue.add(new Visit(nodeB, crossingEdge.getLength() - pointPosition, false));

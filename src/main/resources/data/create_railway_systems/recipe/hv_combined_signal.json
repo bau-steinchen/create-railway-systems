@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "create_railway_systems:hv_main_signal"
+    },
+    {
+      "item": "create_railway_systems:hv_distant_signal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_railway_systems:hv_combined_signal"
+  }
+}

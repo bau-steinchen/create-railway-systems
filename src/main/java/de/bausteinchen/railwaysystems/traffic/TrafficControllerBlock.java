@@ -33,14 +33,14 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
- * Ampel-Steuergerät (Schaltschrank). Rechtsklick öffnet den Signalzeitenplan.
+ * Traffic light controller (control cabinet). Right click opens the signal timing plan.
  */
 public class TrafficControllerBlock extends Block implements IBE<TrafficControllerBlockEntity>, IWrenchable {
 
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
 	private static final VoxelShape[] SHAPES = {
-		// Süd, West, Nord, Ost (2D-Datenwert); Türseite zeigt nach FACING
+		// south, west, north, east (2D data value); door side faces FACING
 		Block.box(2, 0, 4, 14, 15, 13), Block.box(3, 0, 2, 12, 15, 14),
 		Block.box(2, 0, 3, 14, 15, 12), Block.box(4, 0, 2, 13, 15, 14) };
 
@@ -63,7 +63,7 @@ public class TrafficControllerBlock extends Block implements IBE<TrafficControll
 	@Override
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
 		Player player, InteractionHand hand, BlockHitResult hitResult) {
-		// Programmierer und Schraubenschlüssel wirken über ihr Item, statt das Menü zu öffnen
+		// programmer and wrench act through their item instead of opening the menu
 		if (stack.getItem() instanceof TrafficLinkerItem || AllItems.WRENCH.isIn(stack))
 			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
 		return super.useItemOn(stack, state, level, pos, player, hand, hitResult);

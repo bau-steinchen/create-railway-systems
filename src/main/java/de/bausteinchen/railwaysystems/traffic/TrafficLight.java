@@ -5,14 +5,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Block einer Straßenampel, die ein Steuergerät schalten kann.
+ * Block of a traffic light that a controller can switch.
  */
 public interface TrafficLight {
 
 	boolean isPedestrian(BlockState state);
 
 	/**
-	 * Position des Blocks mit Block-Entity (bei Masten der Fußblock).
+	 * Position of the block with the block entity (for masts the base block).
 	 */
 	default BlockPos getMainPos(Level level, BlockPos pos, BlockState state) {
 		return pos;
@@ -21,7 +21,7 @@ public interface TrafficLight {
 	TrafficAspect getAspect(BlockState state);
 
 	/**
-	 * Begriff zeigen; Fußgängerampeln bilden alles außer Grün und Aus auf Rot ab.
+	 * Show an aspect; pedestrian lights map everything except green and off to red.
 	 */
 	BlockState withAspect(BlockState state, TrafficAspect aspect);
 

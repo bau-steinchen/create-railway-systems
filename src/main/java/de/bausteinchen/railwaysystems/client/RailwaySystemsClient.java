@@ -36,7 +36,7 @@ public class RailwaySystemsClient {
 					SignalOverlayRenderer.getModels(entry.get(), signal.getFeatures())
 						.forEach(location -> event.register(ModelResourceLocation.standalone(location)));
 			});
-		event.register(ModelResourceLocation.standalone(SignalOverlayRenderer.FORM_ARM));
+		event.register(ModelResourceLocation.standalone(SignalOverlayRenderer.SEMAPHORE_ARM));
 		event.register(ModelResourceLocation.standalone(CrossingBarrierRenderer.BOOM));
 		event.register(ModelResourceLocation.standalone(CrossingBarrierRenderer.BOOM_TIP));
 		TrafficMastRenderer.getModels()

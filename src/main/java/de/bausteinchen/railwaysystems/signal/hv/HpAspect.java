@@ -5,16 +5,16 @@ import java.util.Locale;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * Signalbegriffe eines H/V-Hauptsignals.
+ * Aspects of an H/V main signal.
  */
 public enum HpAspect implements StringRepresentable {
-	/** Halt */
+	/** Stop */
 	HP0,
-	/** Fahrt */
+	/** Proceed */
 	HP1,
-	/** Langsamfahrt */
+	/** Proceed at reduced speed */
 	HP2,
-	/** Signal abgeschaltet, nur Kennlicht */
+	/** Signal switched off, identification light only */
 	OFF;
 
 	@Override

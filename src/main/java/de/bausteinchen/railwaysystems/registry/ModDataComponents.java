@@ -15,12 +15,12 @@ public class ModDataComponents {
 	public static final DeferredRegister.DataComponents COMPONENTS =
 		DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, RailwaySystems.MOD_ID);
 
-	/** Eingestellte Bauform am Ampelmast-Item */
+	/** Configuration set on the traffic light mast item */
 	public static final Supplier<DataComponentType<MastConfig>> MAST_CONFIG = COMPONENTS.registerComponentType(
 		"mast_config", builder -> builder.persistent(MastConfig.CODEC)
 			.networkSynchronized(MastConfig.STREAM_CODEC));
 
-	/** Am Ampel-Programmierer ausgewähltes Steuergerät */
+	/** Controller selected on the traffic light programmer */
 	public static final Supplier<DataComponentType<GlobalPos>> SELECTED_CONTROLLER = COMPONENTS.registerComponentType(
 		"selected_controller", builder -> builder.persistent(GlobalPos.CODEC)
 			.networkSynchronized(GlobalPos.STREAM_CODEC));

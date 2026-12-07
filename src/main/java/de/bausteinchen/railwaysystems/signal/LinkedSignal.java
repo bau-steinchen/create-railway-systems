@@ -7,47 +7,47 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Ein Signalblock, der an ein Create-Signal gebunden wird und dessen Zustand als
- * vorbildgerechten Signalbegriff anzeigt.
+ * A signal block that is bound to a Create signal and shows its state as a
+ * prototypical signal aspect.
  */
 public interface LinkedSignal {
 
 	/**
-	 * Leitet den anzuzeigenden Blockzustand aus dem gebundenen Create-Signal ab.
+	 * Derives the block state to display from the bound Create signal.
 	 */
 	BlockState updateAspect(BlockState state, SignalInput input);
 
 	/**
-	 * Geschwindigkeit (in 10 km/h), die Vorsignale für dieses Signal ankündigen; 0 = keine
-	 * Beschränkung, -1 wenn das Signal kein Hauptsignal ist und nichts ankündigen lässt.
+	 * Speed (in 10 km/h) that distant signals announce for this signal; 0 = no
+	 * restriction, -1 if the signal is not a main signal and has nothing announced.
 	 */
 	default int getSpeedLimit(BlockState state, LinkedSignalBlockEntity blockEntity) {
 		return -1;
 	}
 
 	/**
-	 * Zusatzanzeigen dieses Signals, dargestellt vom Overlay-Renderer.
+	 * Supplementary indicators of this signal, drawn by the overlay renderer.
 	 */
 	default Set<SignalFeature> getFeatures() {
 		return Set.of();
 	}
 
 	/**
-	 * Ob der Begriff Fahrt erlaubt; Zs2, Zs3 und Zs6 leuchten nur dann.
+	 * Whether the aspect allows proceeding; Zs2, Zs3 and Zs6 only light up then.
 	 */
 	default boolean showsProceed(BlockState state) {
 		return false;
 	}
 
 	/**
-	 * Ob das Signal Halt zeigt; nur dann können Zs1/Zs7/Zs8 leuchten.
+	 * Whether the signal shows stop; only then can Zs1/Zs7/Zs8 light up.
 	 */
 	default boolean showsStop(BlockState state) {
 		return false;
 	}
 
 	/**
-	 * Tooltip-Schlüssel für die Schraubenschlüssel-Funktion, oder null.
+	 * Tooltip key for the wrench function, or null.
 	 */
 	@Nullable
 	default String getWrenchTooltipKey() {

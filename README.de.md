@@ -218,11 +218,11 @@ Alle Rezepte sind in **`tools/recipes.py`** definiert. Die JSON-Dateien unter `s
 
 ```python
 # geformt: bis zu 3 Zeilen mit bis zu 3 Zeichen, Leerzeichen = leeres Feld, ein Buchstabe je Zutat
-shaped("hv_hauptsignal", ["RTG", "ISI", " M "],
+shaped("hv_main_signal", ["RTG", "ISI", " M "],
        R=RED, T=TUBE, G=GREEN, I=IRON_SHEET, S=TRACK_SIGNAL, M="signal_mast"),
 
 # formlos: Liste der Zutaten, eine Zutat doppelt eintragen = zweimal nötig
-shapeless("hv_kombisignal", ["hv_hauptsignal", "hv_vorsignal"], unlock="hv_hauptsignal"),
+shapeless("hv_combined_signal", ["hv_main_signal", "hv_distant_signal"], unlock="hv_main_signal"),
 
 # optional für beide: count = Anzahl hergestellter Items (Standard 1),
 #                     unlock = Zutat, die das Rezept im Rezeptbuch freischaltet
@@ -244,7 +244,7 @@ Häufige Zutaten sind oben in der Datei als Konstanten definiert (`TUBE`, `TRACK
 ```
 Fehler in tools/recipes.py:
   signal_mast: Zeichen 'X' im Muster hat keine Zutat
-  bue_steuerung: kein Rezept
+  crossing_controller: kein Rezept
 ```
 
 Neue Blöcke oder Items brauchen deshalb ein Rezept in `tools/recipes.py`, bevor der Generator durchläuft.
@@ -257,8 +257,8 @@ Rezepte sind normale Datendateien, ein Datapack kann sie also ersetzen oder entf
 bahn-rezepte/
   pack.mcmeta
   data/create_railway_systems/recipe/
-    hv_hauptsignal.json      ersetzt das Rezept des H/V-Hauptsignals
-    andreaskreuz.json        entfernt das Rezept des Andreaskreuzes
+    hv_main_signal.json      ersetzt das Rezept des H/V-Hauptsignals
+    st_andrews_cross.json        entfernt das Rezept des Andreaskreuzes
 ```
 
 `pack.mcmeta`:
@@ -280,7 +280,7 @@ Ein Ersatz nutzt das normale Minecraft-Format; die erzeugten Dateien der Mod eig
     "T": { "item": "create:electron_tube" },
     "S": { "item": "create:track_signal" }
   },
-  "result": { "id": "create_railway_systems:hv_hauptsignal", "count": 1 }
+  "result": { "id": "create_railway_systems:hv_main_signal", "count": 1 }
 }
 ```
 
@@ -302,7 +302,7 @@ Benötigt JDK 21 und Python 3.10+ mit Pillow (`pip install pillow`).
 ./gradlew runClient -PquickPlay=<Welt>         # Testclient direkt in eine Einzelspielerwelt starten
 ./gradlew runServer                            # Testserver starten
 python tools/generate_assets.py                # Modelle, Blockstates, Texturen, Loot-Tables, Rezepte neu erzeugen
-python tools/generate_assets.py --vorlagen     # eingebaute Signale als Blockbench-Vorlagen ausgeben
+python tools/generate_assets.py --templates     # eingebaute Signale als Blockbench-Templates ausgeben
 ```
 
 Blockstates, Modelle und Platzhalter-Texturen werden von `tools/generate_assets.py` erzeugt. Änderungen an der Geometrie gehören dort hinein (oder in ein Blockbench-Modell, siehe unten), nicht in die erzeugten JSON-Dateien. Der Generator löscht Modelle und Blockstates, die er nicht mehr erzeugt.
@@ -311,9 +311,9 @@ Blockstates, Modelle und Platzhalter-Texturen werden von `tools/generate_assets.
 
 Ein Signalkopf lässt sich in [Blockbench](https://www.blockbench.net/) gestalten. Das Skript erzeugt daraus alle Varianten: Signalbegriffe, Mast oder Wandausleger, bei hohen Signalen die untere/obere Hälfte und die Overlay-Anzeigen an den markierten Stellen.
 
-1. `python tools/generate_assets.py --vorlagen` ausführen. Die eingebauten Signale landen als `tools/models/vorlagen/<block>.json` (nicht im Git, enthalten lokale Texturpfade).
+1. `python tools/generate_assets.py --templates` ausführen. Die eingebauten Signale landen als `tools/models/templates/<block>.json` (nicht im Git, enthalten lokale Texturpfade).
 2. Vorlage in der Blockbench-Desktop-App öffnen (*File → Open Model*), Projekttyp **Java Block/Item**. Unter Windows werden die Texturen direkt mitgeladen.
-3. Modell bearbeiten und mit *File → Export → Export Block/Item Model* als `tools/models/<block>.json` speichern, z. B. `tools/models/ks_hauptsignal.json`. Der Dateiname muss genau der Blockname sein.
+3. Modell bearbeiten und mit *File → Export → Export Block/Item Model* als `tools/models/<block>.json` speichern, z. B. `tools/models/ks_main_signal.json`. Der Dateiname muss genau der Blockname sein.
 4. `python tools/generate_assets.py` ausführen und das Spiel starten.
 
 Ohne Datei in `tools/models/` gilt die eingebaute Geometrie.
@@ -327,24 +327,24 @@ Die Signalmast-Blöcke ersetzen `tools/models/signal_mast.json`, `signal_mast_li
 | `lamp_<name>` | Lampe. Ihre **Nordfläche** zeigt je nach Begriff die passende Lampentextur, an oder aus. Leuchten stellt das Skript ein. |
 | `mast` | Nur sichtbar, wenn das Signal frei steht. Ohne `mast` kommt der eingebaute Mast. |
 | `arm` | Nur Markierung: Höhe (y von–bis) der Halterstangen zum Signalmast und der seitlichen Ausleger, wird selbst nicht gezeichnet. |
-| `sockel` | Nur Lichtsperrsignal: Fuß, wenn es nicht auf einem Signalmast steht. Auf dem Mast ersetzt ihn ein Maststummel bis zur Sockeloberkante. |
-| `kennlicht`, `zs1`, `zs7` | Nur Markierung: Lage der Lampen dieser Overlay-Anzeigen. Bei `zs1`/`zs7` ein Element je Lampe. |
+| `base` | Nur Lichtsperrsignal: Fuß, wenn es nicht auf einem Signalmast steht. Auf dem Mast ersetzt ihn ein Maststummel bis zur Sockeloberkante. |
+| `ident_light`, `zs1`, `zs7` | Nur Markierung: Lage der Lampen dieser Overlay-Anzeigen. Bei `zs1`/`zs7` ein Element je Lampe. |
 | `zs2`, `zs2v`, `zs3`, `zs3v`, `zs6` | Nur Markierung: Kasten der Anzeige. Das Skript setzt Gehäuse und Zeichen davor ein; der Zs8 nutzt den Kasten des Zs6. |
 | alles andere | Fester Signalkörper (Schirm, Schuten, Mastschild …) |
 
-Eine angehängte Zahl ist erlaubt (`arm2`, `lamp_red2`, `zs12`), `mastschild` zählt dagegen nicht als `mast`. Fehlt eine Markierung, sitzt die Anzeige an der Stelle des eingebauten Modells; das Skript weist darauf hin. Welche Anzeigen ein Signal hat, zeigt seine Vorlage.
+Eine angehängte Zahl ist erlaubt (`arm2`, `lamp_red2`, `zs12`), `mast_sign` zählt dagegen nicht als `mast`. Fehlt eine Markierung, sitzt die Anzeige an der Stelle des eingebauten Modells; das Skript weist darauf hin. Welche Anzeigen ein Signal hat, zeigt seine Vorlage.
 
 **Lampennamen je Block:**
 
 | Block | Lampen |
 |---|---|
-| `hv_hauptsignal` | `lamp_red`, `lamp_green`, `lamp_yellow` |
-| `hv_vorsignal` | `lamp_y_bl`, `lamp_y_tr`, `lamp_g_bl`, `lamp_g_tr` (gelb/grün, unten links/oben rechts) |
-| `hv_kombisignal` | beide Sätze oben |
-| `sh_sperrsignal` | `lamp_r_l`, `lamp_r_r`, `lamp_w_bl`, `lamp_w_tr` |
-| `ks_hauptsignal` | `lamp_red`, `lamp_green` |
-| `ks_vorsignal` | `lamp_green`, `lamp_yellow` |
-| `ks_mehrabschnittssignal` | `lamp_red`, `lamp_green`, `lamp_yellow` |
+| `hv_main_signal` | `lamp_red`, `lamp_green`, `lamp_yellow` |
+| `hv_distant_signal` | `lamp_y_bl`, `lamp_y_tr`, `lamp_g_bl`, `lamp_g_tr` (gelb/grün, unten links/oben rechts) |
+| `hv_combined_signal` | beide Sätze oben |
+| `sh_shunting_signal` | `lamp_r_l`, `lamp_r_r`, `lamp_w_bl`, `lamp_w_tr` |
+| `ks_main_signal` | `lamp_red`, `lamp_green` |
+| `ks_distant_signal` | `lamp_green`, `lamp_yellow` |
+| `ks_multi_section_signal` | `lamp_red`, `lamp_green`, `lamp_yellow` |
 
 **Regeln:**
 
@@ -369,7 +369,7 @@ src/main/java/de/bausteinchen/railwaysystems/
   traffic/                             Straßenampeln: Mast, Fußgängerampel, Steuergerät, Signalzeitenplan
   crossing/                            Bahnübergänge: Andreaskreuz, Lichter, Schranke, Steuerung, Zugerkennung
   network/                             Pakete der Menüs (Client -> Server)
-  client/                              Overlay-Renderer für Zusatzanzeigen, Ampel-Renderer, Menüs, Umrisse
+  client/                              Overlay-Renderer für Supplementanzeigen, Ampel-Renderer, Menüs, Umrisse
 tools/generate_assets.py               Asset-Generator
 tools/recipes.py                       Werkbank-Rezepte (Eingabe für den Generator)
 tools/models/                          Eigene Blockbench-Modelle und Texturen (optional)
