@@ -71,8 +71,8 @@ public abstract class HvSignalBlock extends MountedSignalBlock {
 	public Set<SignalFeature> getFeatures() {
 		Set<SignalFeature> features = EnumSet.noneOf(SignalFeature.class);
 		if (hasMainAspect())
-			features.addAll(EnumSet.of(SignalFeature.ZS2, SignalFeature.ZUSATZ, SignalFeature.ZS6,
-				SignalFeature.KENNLICHT));
+			features.addAll(EnumSet.of(SignalFeature.ZS2, SignalFeature.SUPPLEMENT, SignalFeature.ZS6,
+				SignalFeature.IDENT_LIGHT));
 		if (hasDistantAspect())
 			features.add(SignalFeature.ZS2V);
 		return features;

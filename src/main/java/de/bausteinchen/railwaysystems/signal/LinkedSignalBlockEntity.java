@@ -22,11 +22,11 @@ import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIc
 
 import de.bausteinchen.railwaysystems.RailwaySystems;
 import de.bausteinchen.railwaysystems.registry.ModBlockEntities;
-import de.bausteinchen.railwaysystems.signal.SignalOptions.Betrieb;
-import de.bausteinchen.railwaysystems.signal.SignalOptions.Gegengleis;
-import de.bausteinchen.railwaysystems.signal.SignalOptions.Zusatz;
+import de.bausteinchen.railwaysystems.signal.SignalOptions.Operation;
+import de.bausteinchen.railwaysystems.signal.SignalOptions.OppositeTrack;
+import de.bausteinchen.railwaysystems.signal.SignalOptions.Supplement;
 import de.bausteinchen.railwaysystems.signal.SignalInput.NextSignal;
-import de.bausteinchen.railwaysystems.signal.hv.FormHauptsignalBlock;
+import de.bausteinchen.railwaysystems.signal.hv.SemaphoreSignalBlock;
 
 import net.createmod.catnip.animation.LerpedFloat;
 import net.createmod.catnip.animation.LerpedFloat.Chaser;
@@ -67,10 +67,10 @@ public class LinkedSignalBlockEntity extends SmartBlockEntity {
 
 	private static final int CHAIN_REFRESH_INTERVAL = 20;
 
-	private static final BehaviourType<SignalOptionBehaviour<?>> ZUSATZ_TYPE = new BehaviourType<>("zusatz");
-	private static final BehaviourType<SignalOptionBehaviour<?>> GEGENGLEIS_TYPE = new BehaviourType<>("gegengleis");
-	private static final BehaviourType<SignalOptionBehaviour<?>> BETRIEB_TYPE = new BehaviourType<>("betrieb");
-	private static final BehaviourType<SignalLetterBehaviour> RICHTUNG_TYPE = new BehaviourType<>("richtung");
+	private static final BehaviourType<SignalOptionBehaviour<?>> SUPPLEMENT_TYPE = new BehaviourType<>("supplement");
+	private static final BehaviourType<SignalOptionBehaviour<?>> OPPOSITE_TRACK_TYPE = new BehaviourType<>("opposite_track");
+	private static final BehaviourType<SignalOptionBehaviour<?>> OPERATION_TYPE = new BehaviourType<>("operation");
+	private static final BehaviourType<SignalLetterBehaviour> ROUTE_TYPE = new BehaviourType<>("route");
 
 	@Nullable
 	private BlockPos targetOffset;
@@ -82,20 +82,20 @@ public class LinkedSignalBlockEntity extends SmartBlockEntity {
 	/** displayed letter of the Zs2v (1–26 = A–Z), 0 = dark */
 	private int zs2v;
 	/** Zs1/Zs7/Zs8 is lit */
-	private boolean zusatzLit;
+	private boolean supplementLit;
 	/** Zs2 is lit */
 	private boolean zs2Lit;
 	private boolean displayChanged;
 
 	// set in addBehaviours() from the constructor of the base class, hence without initializer
 	@Nullable
-	private SignalOptionBehaviour<Zusatz> zusatz;
+	private SignalOptionBehaviour<Supplement> supplement;
 	@Nullable
-	private SignalOptionBehaviour<Gegengleis> gegengleis;
+	private SignalOptionBehaviour<OppositeTrack> oppositeTrack;
 	@Nullable
-	private SignalOptionBehaviour<Betrieb> betrieb;
+	private SignalOptionBehaviour<Operation> operation;
 	@Nullable
-	private SignalLetterBehaviour richtung;
+	private SignalLetterBehaviour route;
 
 	@Nullable
 	private Map<UUID, Boolean> chainedSignals;
@@ -115,23 +115,23 @@ public class LinkedSignalBlockEntity extends SmartBlockEntity {
 			return;
 		// value boxes on the back, seen from behind: top Zs1/Zs7/Zs8 and Zs2, bottom Zs6 and operation
 		var features = signal.getFeatures();
-		if (features.contains(SignalFeature.ZUSATZ)) {
-			zusatz = option(Zusatz.class, "zusatz", new SignalValueBox(5.5f, 11.5f), ZUSATZ_TYPE, 1);
-			behaviours.add(zusatz);
+		if (features.contains(SignalFeature.SUPPLEMENT)) {
+			supplement = option(Supplement.class, "supplement", new SignalValueBox(5.5f, 11.5f), SUPPLEMENT_TYPE, 1);
+			behaviours.add(supplement);
 		}
 		if (features.contains(SignalFeature.ZS6)) {
-			gegengleis = option(Gegengleis.class, "gegengleis", new SignalValueBox(5.5f, 4.5f), GEGENGLEIS_TYPE, 2);
-			behaviours.add(gegengleis);
+			oppositeTrack = option(OppositeTrack.class, "opposite_track", new SignalValueBox(5.5f, 4.5f), OPPOSITE_TRACK_TYPE, 2);
+			behaviours.add(oppositeTrack);
 		}
-		if (features.contains(SignalFeature.KENNLICHT)) {
-			betrieb = option(Betrieb.class, "betrieb", new SignalValueBox(10.5f, 4.5f), BETRIEB_TYPE, 3);
-			behaviours.add(betrieb);
+		if (features.contains(SignalFeature.IDENT_LIGHT)) {
+			operation = option(Operation.class, "operation", new SignalValueBox(10.5f, 4.5f), OPERATION_TYPE, 3);
+			behaviours.add(operation);
 		}
 		if (features.contains(SignalFeature.ZS2)) {
-			richtung = new SignalLetterBehaviour(label("richtung"), this, new SignalValueBox(10.5f, 11.5f),
-				RICHTUNG_TYPE, 4, "Optionrichtung");
-			richtung.withCallback(value -> updateAspect());
-			behaviours.add(richtung);
+			route = new SignalLetterBehaviour(label("route"), this, new SignalValueBox(10.5f, 11.5f),
+				ROUTE_TYPE, 4, "OptionRoute");
+			route.withCallback(value -> updateAspect());
+			behaviours.add(route);
 		}
 	}
 
@@ -147,30 +147,30 @@ public class LinkedSignalBlockEntity extends SmartBlockEntity {
 		return Component.translatable(RailwaySystems.MOD_ID + ".signal.option." + name);
 	}
 
-	public Zusatz getZusatz() {
-		return zusatz == null ? Zusatz.NONE : zusatz.get();
+	public Supplement getSupplement() {
+		return supplement == null ? Supplement.NONE : supplement.get();
 	}
 
 	public boolean hasZs6() {
-		return gegengleis != null && gegengleis.get() == Gegengleis.ZS6;
+		return oppositeTrack != null && oppositeTrack.get() == OppositeTrack.ZS6;
 	}
 
 	/**
 	 * Switched-off signals show only the identification light instead of their aspect.
 	 */
 	public boolean isSwitchedOff() {
-		return betrieb != null && betrieb.get() == Betrieb.OFF;
+		return operation != null && operation.get() == Operation.OFF;
 	}
 
-	public boolean isZusatzLit() {
-		return zusatzLit;
+	public boolean isSupplementLit() {
+		return supplementLit;
 	}
 
 	/**
 	 * Configured letter of the Zs2 (1–26 = A–Z), 0 = no route indicator.
 	 */
 	public int getZs2() {
-		return richtung == null ? 0 : richtung.getValue();
+		return route == null ? 0 : route.getValue();
 	}
 
 	public boolean isZs2Lit() {
@@ -290,27 +290,27 @@ public class LinkedSignalBlockEntity extends SmartBlockEntity {
 	 * Swing the semaphore signal arms on the client to the position of the current aspect.
 	 */
 	private void tickArms() {
-		if (!(getBlockState().getBlock() instanceof FormHauptsignalBlock form))
+		if (!(getBlockState().getBlock() instanceof SemaphoreSignalBlock form))
 			return;
 		if (arms == null) {
 			// jump to the end position when the chunk loads, only later changes are animated
 			arms = new LerpedFloat[form.getArms()];
 			for (int arm = 0; arm < arms.length; arm++)
 				arms[arm] = LerpedFloat.linear()
-					.startWithValue(FormHauptsignalBlock.armAngle(getBlockState(), arm));
+					.startWithValue(SemaphoreSignalBlock.armAngle(getBlockState(), arm));
 		}
 		for (int arm = 0; arm < arms.length; arm++) {
-			arms[arm].chase(FormHauptsignalBlock.armAngle(getBlockState(), arm), 0.12, Chaser.EXP);
+			arms[arm].chase(SemaphoreSignalBlock.armAngle(getBlockState(), arm), 0.12, Chaser.EXP);
 			arms[arm].tickChaser();
 		}
 	}
 
 	/**
-	 * Current position of a semaphore signal arm in degrees, see {@link FormHauptsignalBlock#armAngle}.
+	 * Current position of a semaphore signal arm in degrees, see {@link SemaphoreSignalBlock#armAngle}.
 	 */
 	public float getArmAngle(int arm, float partialTicks) {
 		if (arms == null || arm >= arms.length)
-			return FormHauptsignalBlock.armAngle(getBlockState(), arm);
+			return SemaphoreSignalBlock.armAngle(getBlockState(), arm);
 		return arms[arm].getValue(partialTicks);
 	}
 
@@ -331,10 +331,10 @@ public class LinkedSignalBlockEntity extends SmartBlockEntity {
 
 		// Zs1/Zs7/Zs8 apply at stop, Zs2 at proceed; both are triggered by redstone
 		boolean powered = isPowered();
-		boolean lit = getZusatz() != Zusatz.NONE && signal.showsStop(newState) && powered;
+		boolean lit = getSupplement() != Supplement.NONE && signal.showsStop(newState) && powered;
 		boolean directionLit = getZs2() > 0 && signal.showsProceed(newState) && powered;
-		if (lit != zusatzLit || directionLit != zs2Lit) {
-			zusatzLit = lit;
+		if (lit != supplementLit || directionLit != zs2Lit) {
+			supplementLit = lit;
 			zs2Lit = directionLit;
 			displayChanged = true;
 		}
@@ -481,7 +481,7 @@ public class LinkedSignalBlockEntity extends SmartBlockEntity {
 		tag.putInt("Zs3", zs3);
 		tag.putInt("Zs3v", zs3v);
 		tag.putInt("Zs2v", zs2v);
-		tag.putBoolean("ZusatzLit", zusatzLit);
+		tag.putBoolean("SupplementLit", supplementLit);
 		tag.putBoolean("Zs2Lit", zs2Lit);
 	}
 
@@ -493,7 +493,7 @@ public class LinkedSignalBlockEntity extends SmartBlockEntity {
 		zs3 = tag.getInt("Zs3");
 		zs3v = tag.getInt("Zs3v");
 		zs2v = tag.getInt("Zs2v");
-		zusatzLit = tag.getBoolean("ZusatzLit");
+		supplementLit = tag.getBoolean("SupplementLit");
 		zs2Lit = tag.getBoolean("Zs2Lit");
 	}
 

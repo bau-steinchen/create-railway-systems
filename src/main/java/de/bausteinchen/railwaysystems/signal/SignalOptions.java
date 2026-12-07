@@ -20,7 +20,7 @@ public final class SignalOptions {
 	}
 
 	/** Equipment with substitute signal (Zs1), caution signal (Zs7) or opposite track substitute signal (Zs8) */
-	public enum Zusatz implements INamedIconOptions {
+	public enum Supplement implements INamedIconOptions {
 		NONE(AllIcons.I_NONE),
 		ZS1(AllIcons.I_CONFIRM),
 		ZS7(AllIcons.I_PRIORITY_LOW),
@@ -28,7 +28,7 @@ public final class SignalOptions {
 
 		private final AllIcons icon;
 
-		Zusatz(AllIcons icon) {
+		Supplement(AllIcons icon) {
 			this.icon = icon;
 		}
 
@@ -39,18 +39,18 @@ public final class SignalOptions {
 
 		@Override
 		public String getTranslationKey() {
-			return key("zusatz", this);
+			return key("supplement", this);
 		}
 	}
 
 	/** Opposite track indicator Zs6 */
-	public enum Gegengleis implements INamedIconOptions {
+	public enum OppositeTrack implements INamedIconOptions {
 		NONE(AllIcons.I_NONE),
 		ZS6(AllIcons.I_FLIP);
 
 		private final AllIcons icon;
 
-		Gegengleis(AllIcons icon) {
+		OppositeTrack(AllIcons icon) {
 			this.icon = icon;
 		}
 
@@ -61,18 +61,18 @@ public final class SignalOptions {
 
 		@Override
 		public String getTranslationKey() {
-			return key("gegengleis", this);
+			return key("opposite_track", this);
 		}
 	}
 
 	/** Operating state: switched-off signals only show the identification light */
-	public enum Betrieb implements INamedIconOptions {
+	public enum Operation implements INamedIconOptions {
 		ACTIVE(AllIcons.I_PLAY),
 		OFF(AllIcons.I_STOP);
 
 		private final AllIcons icon;
 
-		Betrieb(AllIcons icon) {
+		Operation(AllIcons icon) {
 			this.icon = icon;
 		}
 
@@ -83,7 +83,7 @@ public final class SignalOptions {
 
 		@Override
 		public String getTranslationKey() {
-			return key("betrieb", this);
+			return key("operation", this);
 		}
 	}
 

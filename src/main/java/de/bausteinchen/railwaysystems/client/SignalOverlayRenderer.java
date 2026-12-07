@@ -15,8 +15,8 @@ import de.bausteinchen.railwaysystems.signal.LinkedSignalBlockEntity;
 import de.bausteinchen.railwaysystems.signal.MountedSignalBlock;
 import de.bausteinchen.railwaysystems.signal.SignalFeature;
 import de.bausteinchen.railwaysystems.signal.SignalLetterBehaviour;
-import de.bausteinchen.railwaysystems.signal.SignalOptions.Zusatz;
-import de.bausteinchen.railwaysystems.signal.hv.FormHauptsignalBlock;
+import de.bausteinchen.railwaysystems.signal.SignalOptions.Supplement;
+import de.bausteinchen.railwaysystems.signal.hv.SemaphoreSignalBlock;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -36,13 +36,13 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 /**
  * Draws a signal's supplementary indicators (Zs2, Zs2v, Zs3, Zs3v, Zs1/Zs7/Zs8, Zs6, identification light) from
  * the block entity's data, plus the swinging arms of semaphore signals. The models are at
- * {@code block/overlay/<signal>/<part>} or {@code block/form_arm} and, like the signal models, are
+ * {@code block/overlay/<signal>/<part>} or {@code block/semaphore_arm} and, like the signal models, are
  * designed with the screen facing north.
  */
 public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalBlockEntity> {
 
 	/** Arm model; pivot at (8, 8, 8) px, the arm points along -x (to the right as seen from the train). */
-	public static final ResourceLocation FORM_ARM = RailwaySystems.asResource("block/form_arm");
+	public static final ResourceLocation SEMAPHORE_ARM = RailwaySystems.asResource("block/semaphore_arm");
 	/** Pivots of the upper and lower arm in model space (pixels), as in the asset generator. */
 	private static final double[][] ARM_PIVOTS = { { 6, 42, 5 }, { 6, 26, 5 } };
 
@@ -68,9 +68,9 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 						parts.add(name + "_" + n);
 				}
 				// Zs8 uses the Zs6 box
-				case ZUSATZ -> parts.addAll(List.of("zs1_off", "zs1_on", "zs7_off", "zs7_on", "zs8_on"));
+				case SUPPLEMENT -> parts.addAll(List.of("zs1_off", "zs1_on", "zs7_off", "zs7_on", "zs8_on"));
 				case ZS6 -> parts.addAll(List.of("zs6_box", "zs6_on"));
-				case KENNLICHT -> parts.addAll(List.of("kennlicht_off", "kennlicht_on"));
+				case IDENT_LIGHT -> parts.addAll(List.of("ident_light_off", "ident_light_on"));
 			}
 		}
 		return parts.stream()
@@ -90,7 +90,7 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 		if (!(state.getBlock() instanceof LinkedSignal signal) || !state.hasProperty(MountedSignalBlock.FACING))
 			return;
 		Set<SignalFeature> features = signal.getFeatures();
-		boolean form = state.getBlock() instanceof FormHauptsignalBlock;
+		boolean form = state.getBlock() instanceof SemaphoreSignalBlock;
 		if (features.isEmpty() && !form)
 			return;
 
@@ -115,7 +115,7 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 				.getFlushShift() / 16);
 		}
 		if (form)
-			drawArms(be, (FormHauptsignalBlock) state.getBlock(), partialTicks, ms, consumer, overlay);
+			drawArms(be, (SemaphoreSignalBlock) state.getBlock(), partialTicks, ms, consumer, overlay);
 
 		if (features.contains(SignalFeature.ZS3) && be.getZs3() > 0) {
 			draw(ms, consumer, state, model(block, "zs3_box"), light, overlay);
@@ -137,25 +137,25 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 			if (be.getZs2v() > 0)
 				draw(ms, consumer, state, model(block, "zs2v_" + be.getZs2v()), LightTexture.FULL_BRIGHT, overlay);
 		}
-		Zusatz zusatz = features.contains(SignalFeature.ZUSATZ) ? be.getZusatz() : Zusatz.NONE;
-		if (zusatz == Zusatz.ZS1 || zusatz == Zusatz.ZS7) {
-			String name = zusatz == Zusatz.ZS1 ? "zs1" : "zs7";
-			boolean lit = be.isZusatzLit();
+		Supplement supplement = features.contains(SignalFeature.SUPPLEMENT) ? be.getSupplement() : Supplement.NONE;
+		if (supplement == Supplement.ZS1 || supplement == Supplement.ZS7) {
+			String name = supplement == Supplement.ZS1 ? "zs1" : "zs7";
+			boolean lit = be.isSupplementLit();
 			draw(ms, consumer, state, model(block, name + (lit ? "_on" : "_off")), lit ? LightTexture.FULL_BRIGHT : light,
 				overlay);
 		}
 		// Zs6 and Zs8 share one box: Zs6 lights up on proceed, Zs8 flashes on stop
 		boolean zs6 = features.contains(SignalFeature.ZS6) && be.hasZs6();
-		if (zs6 || zusatz == Zusatz.ZS8) {
+		if (zs6 || supplement == Supplement.ZS8) {
 			draw(ms, consumer, state, model(block, "zs6_box"), light, overlay);
 			if (zs6 && proceed)
 				draw(ms, consumer, state, model(block, "zs6_on"), LightTexture.FULL_BRIGHT, overlay);
-			else if (zusatz == Zusatz.ZS8 && be.isZusatzLit())
+			else if (supplement == Supplement.ZS8 && be.isSupplementLit())
 				draw(ms, consumer, state, model(block, "zs8_on"), LightTexture.FULL_BRIGHT, overlay);
 		}
-		if (features.contains(SignalFeature.KENNLICHT)) {
+		if (features.contains(SignalFeature.IDENT_LIGHT)) {
 			boolean lit = be.isSwitchedOff();
-			draw(ms, consumer, state, model(block, lit ? "kennlicht_on" : "kennlicht_off"),
+			draw(ms, consumer, state, model(block, lit ? "ident_light_on" : "ident_light_off"),
 				lit ? LightTexture.FULL_BRIGHT : light, overlay);
 		}
 
@@ -166,7 +166,7 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 	 * Rotate the arms around their pivot into the current (animated) position; lit like the block
 	 * at the height of the pivot.
 	 */
-	private static void drawArms(LinkedSignalBlockEntity be, FormHauptsignalBlock block, float partialTicks,
+	private static void drawArms(LinkedSignalBlockEntity be, SemaphoreSignalBlock block, float partialTicks,
 		PoseStack ms, VertexConsumer consumer, int overlay) {
 		for (int arm = 0; arm < block.getArms(); arm++) {
 			double[] pivot = ARM_PIVOTS[arm];
@@ -177,7 +177,7 @@ public class SignalOverlayRenderer extends SafeBlockEntityRenderer<LinkedSignalB
 			ms.translate(pivot[0] / 16, pivot[1] / 16, pivot[2] / 16);
 			ms.mulPose(Axis.ZP.rotationDegrees(be.getArmAngle(arm, partialTicks)));
 			ms.translate(-0.5, -0.5, -0.5);
-			draw(ms, consumer, be.getBlockState(), FORM_ARM, light, overlay);
+			draw(ms, consumer, be.getBlockState(), SEMAPHORE_ARM, light, overlay);
 			ms.popPose();
 		}
 	}

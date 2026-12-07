@@ -18,32 +18,32 @@ public class ModItems {
 
 	public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RailwaySystems.MOD_ID);
 
-	public static final DeferredItem<LinkedSignalBlockItem> HV_HAUPTSIGNAL = ITEMS.register("hv_hauptsignal",
-		() -> new LinkedSignalBlockItem(ModBlocks.HV_HAUPTSIGNAL.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> HV_MAIN_SIGNAL = ITEMS.register("hv_main_signal",
+		() -> new LinkedSignalBlockItem(ModBlocks.HV_MAIN_SIGNAL.get(), new Item.Properties()));
 
-	public static final DeferredItem<LinkedSignalBlockItem> HV_VORSIGNAL = ITEMS.register("hv_vorsignal",
-		() -> new LinkedSignalBlockItem(ModBlocks.HV_VORSIGNAL.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> HV_DISTANT_SIGNAL = ITEMS.register("hv_distant_signal",
+		() -> new LinkedSignalBlockItem(ModBlocks.HV_DISTANT_SIGNAL.get(), new Item.Properties()));
 
-	public static final DeferredItem<LinkedSignalBlockItem> HV_KOMBISIGNAL = ITEMS.register("hv_kombisignal",
-		() -> new LinkedSignalBlockItem(ModBlocks.HV_KOMBISIGNAL.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> HV_COMBINED_SIGNAL = ITEMS.register("hv_combined_signal",
+		() -> new LinkedSignalBlockItem(ModBlocks.HV_COMBINED_SIGNAL.get(), new Item.Properties()));
 
-	public static final DeferredItem<LinkedSignalBlockItem> SH_SPERRSIGNAL = ITEMS.register("sh_sperrsignal",
-		() -> new LinkedSignalBlockItem(ModBlocks.SH_SPERRSIGNAL.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> SH_SHUNTING_SIGNAL = ITEMS.register("sh_shunting_signal",
+		() -> new LinkedSignalBlockItem(ModBlocks.SH_SHUNTING_SIGNAL.get(), new Item.Properties()));
 
-	public static final DeferredItem<LinkedSignalBlockItem> KS_HAUPTSIGNAL = ITEMS.register("ks_hauptsignal",
-		() -> new LinkedSignalBlockItem(ModBlocks.KS_HAUPTSIGNAL.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> KS_MAIN_SIGNAL = ITEMS.register("ks_main_signal",
+		() -> new LinkedSignalBlockItem(ModBlocks.KS_MAIN_SIGNAL.get(), new Item.Properties()));
 
-	public static final DeferredItem<LinkedSignalBlockItem> KS_VORSIGNAL = ITEMS.register("ks_vorsignal",
-		() -> new LinkedSignalBlockItem(ModBlocks.KS_VORSIGNAL.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> KS_DISTANT_SIGNAL = ITEMS.register("ks_distant_signal",
+		() -> new LinkedSignalBlockItem(ModBlocks.KS_DISTANT_SIGNAL.get(), new Item.Properties()));
 
-	public static final DeferredItem<LinkedSignalBlockItem> KS_MEHRABSCHNITTSSIGNAL = ITEMS.register("ks_mehrabschnittssignal",
-		() -> new LinkedSignalBlockItem(ModBlocks.KS_MEHRABSCHNITTSSIGNAL.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> KS_MULTI_SECTION_SIGNAL = ITEMS.register("ks_multi_section_signal",
+		() -> new LinkedSignalBlockItem(ModBlocks.KS_MULTI_SECTION_SIGNAL.get(), new Item.Properties()));
 
-	public static final DeferredItem<LinkedSignalBlockItem> FORM_HAUPTSIGNAL_1 = ITEMS.register("form_hauptsignal_1",
-		() -> new LinkedSignalBlockItem(ModBlocks.FORM_HAUPTSIGNAL_1.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> SEMAPHORE_SIGNAL_1 = ITEMS.register("semaphore_signal_1",
+		() -> new LinkedSignalBlockItem(ModBlocks.SEMAPHORE_SIGNAL_1.get(), new Item.Properties()));
 
-	public static final DeferredItem<LinkedSignalBlockItem> FORM_HAUPTSIGNAL_2 = ITEMS.register("form_hauptsignal_2",
-		() -> new LinkedSignalBlockItem(ModBlocks.FORM_HAUPTSIGNAL_2.get(), new Item.Properties()));
+	public static final DeferredItem<LinkedSignalBlockItem> SEMAPHORE_SIGNAL_2 = ITEMS.register("semaphore_signal_2",
+		() -> new LinkedSignalBlockItem(ModBlocks.SEMAPHORE_SIGNAL_2.get(), new Item.Properties()));
 
 	public static final DeferredItem<BlockItem> SIGNAL_MAST = ITEMS.registerSimpleBlockItem(ModBlocks.SIGNAL_MAST);
 	public static final DeferredItem<BlockItem> SIGNAL_MAST_LIGHT =
@@ -51,26 +51,26 @@ public class ModItems {
 	public static final DeferredItem<BlockItem> SIGNAL_MAST_LATTICE =
 		ITEMS.registerSimpleBlockItem(ModBlocks.SIGNAL_MAST_LATTICE);
 
-	public static final DeferredItem<TrafficLightBlockItem> TRAFFIC_MAST = ITEMS.register("ampel_mast",
+	public static final DeferredItem<TrafficLightBlockItem> TRAFFIC_MAST = ITEMS.register("traffic_mast",
 		() -> new TrafficLightBlockItem(ModBlocks.TRAFFIC_MAST.get(), new Item.Properties()));
 
-	public static final DeferredItem<CrosswalkMastItem> CROSSWALK_MAST = ITEMS.register("zebrastreifen_mast",
+	public static final DeferredItem<CrosswalkMastItem> CROSSWALK_MAST = ITEMS.register("crosswalk_mast",
 		() -> new CrosswalkMastItem(ModBlocks.CROSSWALK_MAST.get(), new Item.Properties()));
 
-	public static final DeferredItem<TrafficLightBlockItem> PEDESTRIAN_LIGHT = ITEMS.register("fussgaengerampel",
+	public static final DeferredItem<TrafficLightBlockItem> PEDESTRIAN_LIGHT = ITEMS.register("pedestrian_light",
 		() -> new TrafficLightBlockItem(ModBlocks.PEDESTRIAN_LIGHT.get(), new Item.Properties()));
 
 	public static final DeferredItem<BlockItem> TRAFFIC_CONTROLLER = ITEMS.registerSimpleBlockItem(ModBlocks.TRAFFIC_CONTROLLER);
 
-	public static final DeferredItem<TrafficLinkerItem> TRAFFIC_LINKER = ITEMS.register("ampel_programmierer",
+	public static final DeferredItem<TrafficLinkerItem> TRAFFIC_LINKER = ITEMS.register("traffic_linker",
 		() -> new TrafficLinkerItem(new Item.Properties()));
 
-	public static final DeferredItem<BlockItem> ANDREASKREUZ = ITEMS.registerSimpleBlockItem(ModBlocks.ANDREASKREUZ);
-	public static final DeferredItem<BlockItem> BUE_LICHTZEICHEN = ITEMS.registerSimpleBlockItem(ModBlocks.BUE_LICHTZEICHEN);
-	public static final DeferredItem<BlockItem> BUE_BLINKLICHT = ITEMS.registerSimpleBlockItem(ModBlocks.BUE_BLINKLICHT);
-	public static final DeferredItem<BlockItem> BUE_SCHRANKE = ITEMS.registerSimpleBlockItem(ModBlocks.BUE_SCHRANKE);
+	public static final DeferredItem<BlockItem> ST_ANDREWS_CROSS = ITEMS.registerSimpleBlockItem(ModBlocks.ST_ANDREWS_CROSS);
+	public static final DeferredItem<BlockItem> CROSSING_LIGHT = ITEMS.registerSimpleBlockItem(ModBlocks.CROSSING_LIGHT);
+	public static final DeferredItem<BlockItem> CROSSING_FLASHER = ITEMS.registerSimpleBlockItem(ModBlocks.CROSSING_FLASHER);
+	public static final DeferredItem<BlockItem> CROSSING_BARRIER = ITEMS.registerSimpleBlockItem(ModBlocks.CROSSING_BARRIER);
 	/** like a Create track observer, first clicked onto the track and then placed next to it */
-	public static final DeferredItem<TrackTargetingBlockItem> BUE_STEUERUNG = ITEMS.register("bue_steuerung",
-		() -> new TrackTargetingBlockItem(ModBlocks.BUE_STEUERUNG.get(), new Item.Properties(), LevelCrossingPoint.TYPE));
+	public static final DeferredItem<TrackTargetingBlockItem> CROSSING_CONTROLLER = ITEMS.register("crossing_controller",
+		() -> new TrackTargetingBlockItem(ModBlocks.CROSSING_CONTROLLER.get(), new Item.Properties(), LevelCrossingPoint.TYPE));
 
 }

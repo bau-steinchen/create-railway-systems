@@ -23,9 +23,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public class CrossingBarrierRenderer extends SmartBlockEntityRenderer<CrossingBarrierBlockEntity> {
 
 	/** Boom segment: from x = 0 to 16 px, centered on y = 0 and z = 0 (pivot at the origin) */
-	public static final ResourceLocation BOOM = RailwaySystems.asResource("block/bue_schrankenbaum");
+	public static final ResourceLocation BOOM = RailwaySystems.asResource("block/crossing_boom");
 	/** End piece with red light, at the end of the last segment */
-	public static final ResourceLocation BOOM_TIP = RailwaySystems.asResource("block/bue_schrankenbaum_ende");
+	public static final ResourceLocation BOOM_TIP = RailwaySystems.asResource("block/crossing_boom_end");
 
 	public CrossingBarrierRenderer(BlockEntityRendererProvider.Context context) {
 		super(context);

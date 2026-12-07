@@ -25,18 +25,18 @@ public class ModBlockEntities {
 	// keep the registry ID "hv_signal" from v0.1, so that existing worlds keep their bindings
 	public static final Supplier<BlockEntityType<LinkedSignalBlockEntity>> LINKED_SIGNAL = BLOCK_ENTITIES.register("hv_signal",
 		() -> BlockEntityType.Builder.of(LinkedSignalBlockEntity::new,
-			ModBlocks.HV_HAUPTSIGNAL.get(), ModBlocks.HV_VORSIGNAL.get(), ModBlocks.HV_KOMBISIGNAL.get(),
-			ModBlocks.SH_SPERRSIGNAL.get(), ModBlocks.KS_HAUPTSIGNAL.get(), ModBlocks.KS_VORSIGNAL.get(),
-			ModBlocks.KS_MEHRABSCHNITTSSIGNAL.get(), ModBlocks.FORM_HAUPTSIGNAL_1.get(),
-			ModBlocks.FORM_HAUPTSIGNAL_2.get()).build(null));
+			ModBlocks.HV_MAIN_SIGNAL.get(), ModBlocks.HV_DISTANT_SIGNAL.get(), ModBlocks.HV_COMBINED_SIGNAL.get(),
+			ModBlocks.SH_SHUNTING_SIGNAL.get(), ModBlocks.KS_MAIN_SIGNAL.get(), ModBlocks.KS_DISTANT_SIGNAL.get(),
+			ModBlocks.KS_MULTI_SECTION_SIGNAL.get(), ModBlocks.SEMAPHORE_SIGNAL_1.get(),
+			ModBlocks.SEMAPHORE_SIGNAL_2.get()).build(null));
 
 	/** Wireless link in the top part of the tall signals */
 	@SuppressWarnings("DataFlowIssue")
 	public static final Supplier<BlockEntityType<SignalLinkBlockEntity>> SIGNAL_LINK = BLOCK_ENTITIES.register("signal_link",
 		() -> BlockEntityType.Builder.of(SignalLinkBlockEntity::new,
-			ModBlocks.HV_HAUPTSIGNAL.get(), ModBlocks.HV_KOMBISIGNAL.get(), ModBlocks.KS_HAUPTSIGNAL.get(),
-			ModBlocks.KS_MEHRABSCHNITTSSIGNAL.get(), ModBlocks.FORM_HAUPTSIGNAL_1.get(),
-			ModBlocks.FORM_HAUPTSIGNAL_2.get()).build(null));
+			ModBlocks.HV_MAIN_SIGNAL.get(), ModBlocks.HV_COMBINED_SIGNAL.get(), ModBlocks.KS_MAIN_SIGNAL.get(),
+			ModBlocks.KS_MULTI_SECTION_SIGNAL.get(), ModBlocks.SEMAPHORE_SIGNAL_1.get(),
+			ModBlocks.SEMAPHORE_SIGNAL_2.get()).build(null));
 
 	@SuppressWarnings("DataFlowIssue")
 	public static final Supplier<BlockEntityType<TrafficLightBlockEntity>> TRAFFIC_LIGHT = BLOCK_ENTITIES.register("traffic_light",
@@ -55,17 +55,17 @@ public class ModBlockEntities {
 	/** Level crossing light and flashing light */
 	@SuppressWarnings("DataFlowIssue")
 	public static final Supplier<BlockEntityType<CrossingLightBlockEntity>> CROSSING_LIGHT = BLOCK_ENTITIES.register("crossing_light",
-		() -> BlockEntityType.Builder.of(CrossingLightBlockEntity::new, ModBlocks.BUE_LICHTZEICHEN.get(),
-			ModBlocks.BUE_BLINKLICHT.get()).build(null));
+		() -> BlockEntityType.Builder.of(CrossingLightBlockEntity::new, ModBlocks.CROSSING_LIGHT.get(),
+			ModBlocks.CROSSING_FLASHER.get()).build(null));
 
 	/** Barrier drive */
 	@SuppressWarnings("DataFlowIssue")
 	public static final Supplier<BlockEntityType<CrossingBarrierBlockEntity>> CROSSING_BARRIER = BLOCK_ENTITIES.register("crossing_barrier",
-		() -> BlockEntityType.Builder.of(CrossingBarrierBlockEntity::new, ModBlocks.BUE_SCHRANKE.get()).build(null));
+		() -> BlockEntityType.Builder.of(CrossingBarrierBlockEntity::new, ModBlocks.CROSSING_BARRIER.get()).build(null));
 
 	/** Level crossing controller with train detection */
 	@SuppressWarnings("DataFlowIssue")
 	public static final Supplier<BlockEntityType<CrossingControllerBlockEntity>> CROSSING_CONTROLLER = BLOCK_ENTITIES.register("crossing_controller",
-		() -> BlockEntityType.Builder.of(CrossingControllerBlockEntity::new, ModBlocks.BUE_STEUERUNG.get()).build(null));
+		() -> BlockEntityType.Builder.of(CrossingControllerBlockEntity::new, ModBlocks.CROSSING_CONTROLLER.get()).build(null));
 
 }

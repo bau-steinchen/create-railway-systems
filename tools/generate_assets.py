@@ -2,12 +2,12 @@
 """Generates blockstates, models, placeholder textures, loot tables and tags of the signals.
 
 Run from the project directory:  python tools/generate_assets.py
-                                    python tools/generate_assets.py --vorlagen
+                                    python tools/generate_assets.py --templates
 Needs Pillow (pip install pillow) for the textures.
 
 Custom signal heads from Blockbench (Java Block/Item Model) live in tools/models/<block>.json
 and replace the built-in geometry; the script adds lamps, mast/brackets and overlay indicators.
---vorlagen schreibt die eingebauten Modelle als Startpunkt nach tools/models/vorlagen/.
+--templates writes the built-in models as a starting point to tools/models/templates/.
 Naming rules: see README, section "Custom models with Blockbench".
 """
 import copy
@@ -28,7 +28,7 @@ ASSETS = ROOT / "assets" / MOD_ID
 DATA = ROOT / "data"
 BB_DIR = TOOLS / "models"
 BB_TEXTURES = BB_DIR / "textures"
-BB_TEMPLATES = BB_DIR / "vorlagen"
+BB_TEMPLATES = BB_DIR / "templates"
 
 FACINGS = {"north": 0, "east": 90, "south": 180, "west": 270}
 HP = ["hp0", "hp1", "hp2", "off"]
@@ -47,7 +47,7 @@ TILTS = ["0", "1", "2", "3"]
 # count clockwise like blockstate "y" and MountedSignalBlock
 TRANSFORM_SIGN = -1
 HALVES = ["lower", "upper"]
-TALL_BLOCKS = {"hv_hauptsignal", "hv_kombisignal", "ks_hauptsignal", "ks_mehrabschnittssignal"}
+TALL_BLOCKS = {"hv_main_signal", "hv_combined_signal", "ks_main_signal", "ks_multi_section_signal"}
 VR = ["vr0", "vr1", "vr2"]
 
 # which lamps are lit for which aspect
@@ -98,12 +98,12 @@ def glow(element):
     return element
 
 
-def mastschild(vx0, vx1, y0, y1, texture="#mastschild", flush=False):
+def mast_sign(vx0, vx1, y0, y1, texture="#mast_sign", flush=False):
     """Sign in front of the mast; only the front carries the sign image, edges in mast color.
     flush: head sits flush against the wall or in front of the signal mast block, the sign at the back edge."""
     x0, x1 = mirror_x(vx0, vx1)
     z1 = 6.5 if flush else mast_front()
-    return box([x0, y0, z1 - 1], [x1, y1, z1], "#mast", north=texture, name="mastschild")
+    return box([x0, y0, z1 - 1], [x1, y1, z1], "#mast", north=texture, name="mast_sign")
 
 
 def mirror_x(x0, x1):
@@ -133,14 +133,14 @@ def plain_mast():
 def lattice_mast():
     """Lattice mast: four corner posts (3..13 px) and on each side two 45° braces in a zigzag that meet at the
     corner posts; stacked, the zigzag continues without offset."""
-    elements = [box([x, 0, z], [x + 1, 16, z + 1], "#mast", name="eckstiel") for x in (3, 12) for z in (3, 12)]
+    elements = [box([x, 0, z], [x + 1, 16, z + 1], "#mast", name="corner_post") for x in (3, 12) for z in (3, 12)]
     half = 4 * math.sqrt(2)  # half the length of a diagonal across 8 x 8 px
     for cy, angle in ((4, 45), (12, -45)):
         for c in (3.5, 12.5):
             # braces 0.5 px thinner than the posts, so that no face coincides with a post
-            front = box([8 - half, cy - 0.5, c - 0.25], [8 + half, cy + 0.5, c + 0.25], "#mast", name="strebe")
+            front = box([8 - half, cy - 0.5, c - 0.25], [8 + half, cy + 0.5, c + 0.25], "#mast", name="brace")
             front["rotation"] = {"angle": angle, "axis": "z", "origin": [8, cy, c]}
-            side = box([c - 0.25, cy - 0.5, 8 - half], [c + 0.25, cy + 0.5, 8 + half], "#mast", name="strebe")
+            side = box([c - 0.25, cy - 0.5, 8 - half], [c + 0.25, cy + 0.5, 8 + half], "#mast", name="brace")
             side["rotation"] = {"angle": angle, "axis": "x", "origin": [c, cy, 8]}
             elements += [front, side]
     return elements
@@ -252,7 +252,7 @@ TEXTURES = {
     "particle": tex("signal_screen"),
     "screen": tex("signal_screen"),
     "mast": tex("signal_mast"),
-    "mastschild": tex("mastschild_hp"),
+    "mast_sign": tex("mast_sign_hp"),
     "lamp_off": tex("lamp_off"),
     "lamp_red": tex("lamp_red"),
     "lamp_green": tex("lamp_green"),
@@ -264,7 +264,7 @@ TEXTURES = {
     "zs8_on": tex("zs8_on"),
     "zs_box": tex("zs_box"),
     "ne2": tex("ne2"),
-    "mastschild_ms": tex("mastschild_ms"),
+    "mast_sign_ms": tex("mast_sign_ms"),
     "concrete": tex("concrete"),
     "number_plate": tex("number_plate"),
 }
@@ -382,13 +382,13 @@ def split_tall(elements):
 def hood(vx0, y0, size):
     """Hood above a lamp."""
     x0, x1 = mirror_x(vx0 - 0.25, vx0 + size + 0.25)
-    return box([x0, y0 + size, 2.5], [x1, y0 + size + 0.5, 4], "#screen", name="schute")
+    return box([x0, y0 + size, 2.5], [x1, y0 + size + 0.5, 4], "#screen", name="hood")
 
 
 def main_screen(lit, vx0, vx1, y0, y1, lamps):
     """Screen with lamps; all x values in viewer coordinates (see mirror_x)."""
     x0, x1 = mirror_x(vx0, vx1)
-    elements = [box([x0, y0, 4], [x1, y1, 6.5], "#screen", name="schirm")]
+    elements = [box([x0, y0, 4], [x1, y1, 6.5], "#screen", name="screen")]
     for name, (lx, ly, size) in lamps.items():
         elements.append(lamp(lx, ly, size, lamp_color(lit, name), name in lit, name=f"lamp_{name}"))
     return elements
@@ -399,12 +399,12 @@ def lamp_color(lit, name):
     return lit[name] if isinstance(lit, dict) and name in lit else LAMP_COLOR[name]
 
 
-HV_HAUPT = {
+HV_MAIN = {
     "lamps": {"green": (6.375, 25.5, 3.25), "red": (6.375, 21.25, 3.25), "yellow": (6.375, 12.5, 3.25)},
     "screen": (4.5, 11.5, 12, 30.5),
     "arms": [(26, 28), (3, 5)],
 }
-HV_KOMBI = {
+HV_COMBINED = {
     "lamps": {"green": (6.5, 27.5, 3), "red": (6.5, 24, 3), "yellow": (6.5, 17.25, 3)},
     "vr_lamps": {"y_bl": (3.5, 3.5, 2.5), "g_bl": (6.5, 3.5, 2.5), "g_tr": (7, 7.25, 2.5), "y_tr": (10, 7.25, 2.5)},
     "screen": (4.75, 11.25, 17, 31.5),
@@ -417,104 +417,104 @@ HV_VOR = {
 SH_LAMPS = {"r_l": (2.75, 7.75, 2.5), "w_tr": (8, 7.75, 2.5), "r_r": (10.75, 7.75, 2.5), "w_bl": (2.75, 4, 2.5)}
 
 
-def hauptsignal_elements(lit, mount):
+def main_signal_elements(lit, mount):
     """H/V main signal, two blocks tall. Identification light, Zs1/Zs7 and Zs6 are added as overlays."""
-    spec = HV_HAUPT
-    bb = BLOCKBENCH.get("hv_hauptsignal")
+    spec = HV_MAIN
+    bb = BLOCKBENCH.get("hv_main_signal")
     if bb:
         return bb.assemble(lit, mount, spec["arms"], 32)
-    head = [mastschild(6.5, 9.5, 1, 6, flush=mount in FLUSH)]
+    head = [mast_sign(6.5, 9.5, 1, 6, flush=mount in FLUSH)]
     head += main_screen(lit, *spec["screen"], spec["lamps"])
     head += [hood(vx, ly, size) for vx, ly, size in spec["lamps"].values()]
     return mounted(head, mount, spec["arms"], 32)
 
 
-def vorsignal_elements(lit, mount):
-    bb = BLOCKBENCH.get("hv_vorsignal")
+def distant_signal_elements(lit, mount):
+    bb = BLOCKBENCH.get("hv_distant_signal")
     if bb:
         return bb.assemble(lit, mount, HV_VOR["arms"], 16)
     return mounted(main_screen(lit, 3, 13, 4, 12, HV_VOR["lamps"]), mount, HV_VOR["arms"], 16)
 
 
-def kombisignal_elements(lit, mount):
+def combined_signal_elements(lit, mount):
     """H/V main signal with a distant signal on the mast, two blocks tall: main screen, mast sign, distant signal."""
-    spec = HV_KOMBI
-    bb = BLOCKBENCH.get("hv_kombisignal")
+    spec = HV_COMBINED
+    bb = BLOCKBENCH.get("hv_combined_signal")
     if bb:
         return bb.assemble(lit, mount, spec["arms"], 32)
     head = main_screen(lit, *spec["screen"], spec["lamps"])
     head += [hood(vx, ly, size) for vx, ly, size in spec["lamps"].values()]
-    head.append(mastschild(6.5, 9.5, 10.75, 16.5, flush=mount in FLUSH))
+    head.append(mast_sign(6.5, 9.5, 10.75, 16.5, flush=mount in FLUSH))
     head += main_screen(lit, 3, 13, 2.5, 10.5, spec["vr_lamps"])
     return mounted(head, mount, spec["arms"], 32)
 
 
-def sperrsignal_foot(on_mast, top=2.5):
+def shunting_signal_foot(on_mast, top=2.5):
     if on_mast:
         # mast stub congruent with the signal mast
         return [box([6.5, 0, 6.5], [9.5, top, 9.5], "#mast", name="mast")]
     # concrete base with a short bracket
-    return [box([5, 0, 5], [11, 2, 11], "#concrete", name="sockel"),
-            box([7, 2, 7], [9, 2.5, 9], "#mast", name="sockel")]
+    return [box([5, 0, 5], [11, 2, 11], "#concrete", name="base"),
+            box([7, 2, 7], [9, 2.5, 9], "#mast", name="base")]
 
 
-def sperrsignal_head(lit):
-    elements = [box([4.5, 2.5, 4], [11.5, 3, 9.5], "#mast", name="halteplatte")]  # unter dem Schirm
+def shunting_signal_head(lit):
+    elements = [box([4.5, 2.5, 4], [11.5, 3, 9.5], "#mast", name="bracket_plate")]  # below the screen
     elements += main_screen(lit, 2, 14, 3, 10.5, SH_LAMPS)
     x0, x1 = mirror_x(2.5, 13.5)
-    elements.append(box([x0, 10.5, 4], [x1, 11, 6.5], "#screen", name="oberkante"))  # abgerundet
+    elements.append(box([x0, 10.5, 4], [x1, 11, 6.5], "#screen", name="top_edge"))  # abgerundet
     for vx, ly, size in SH_LAMPS.values():
         elements.append(hood(vx, ly, size))
 
     x0, x1 = mirror_x(8, 11.5)
-    elements.append(box([x0, 3.75, 3.5], [x1, 6.75, 4], "#screen", north="#number_plate", name="nummernschild"))
+    elements.append(box([x0, 3.75, 3.5], [x1, 6.75, 4], "#screen", north="#number_plate", name="number_plate"))
     x0, x1 = mirror_x(13.5, 15)
-    elements.append(box([x0, 1.5, 3.5], [x1, 7.5, 4], "#mast", north="#mastschild", name="mastschild"))
+    elements.append(box([x0, 1.5, 3.5], [x1, 7.5, 4], "#mast", north="#mast_sign", name="mast_sign"))
     return elements
 
 
-def sperrsignal_model(lit, on_mast):
+def shunting_signal_model(lit, on_mast):
     """Track blocking signal modelled on the DB: wide screen, top red – gap – white/red, bottom left white,
     right number plate and white-red-white mast sign."""
-    bb = BLOCKBENCH.get("sh_sperrsignal")
+    bb = BLOCKBENCH.get("sh_shunting_signal")
     if not bb:
-        return model(fit_mast(sperrsignal_foot(on_mast) + sperrsignal_head(lit)))
-    if not bb.sockel:
-        foot = sperrsignal_foot(on_mast)
+        return model(fit_mast(shunting_signal_foot(on_mast) + shunting_signal_head(lit)))
+    if not bb.base:
+        foot = shunting_signal_foot(on_mast)
     elif on_mast:
         # stub reaches up to the top edge of its own base
-        foot = sperrsignal_foot(True, top=max(e["to"][1] for e in bb.sockel))
+        foot = shunting_signal_foot(True, top=max(e["to"][1] for e in bb.base))
     else:
-        foot = copy.deepcopy(bb.sockel)
+        foot = copy.deepcopy(bb.base)
     return model(fit_mast(foot + bb.body + bb.lamps_for(lit)), bb)
 
 
 # --- Ks signals (multipart: support, screen and Zs3/Zs3v indicators as separate parts) ---
 
 KS_TYPES = {
-    "ks_hauptsignal": {
+    "ks_main_signal": {
         "tall": True,
         "arms": [(24, 26), (4, 6)],
         "screen": (4.5, 11.5, 16, 27.5),
         "lamps": {"red": (6.5, 22.5, 3), "green": (6.5, 18.75, 3)},
         "aspects": ["hp0", "ks1", "off"],
-        "extras": lambda flush=False: [mastschild(6.5, 9.5, 3, 9.5, flush=flush)],
+        "extras": lambda flush=False: [mast_sign(6.5, 9.5, 3, 9.5, flush=flush)],
     },
-    "ks_mehrabschnittssignal": {
+    "ks_multi_section_signal": {
         "tall": True,
         "arms": [(24, 26), (3, 5)],
         "screen": (3.5, 12.5, 17.5, 27.5),
         "lamps": {"red": (6.5, 23.5, 3), "green": (4.25, 19.5, 3), "yellow": (8.75, 19.5, 3)},
         "aspects": ["hp0", "ks1", "ks1_blink", "ks2", "off"],
         # mast sign with yellow triangle: main signal with distant signal function
-        "extras": lambda flush=False: [mastschild(6.5, 9.5, 0.5, 8, "#mastschild_ms", flush)],
+        "extras": lambda flush=False: [mast_sign(6.5, 9.5, 0.5, 8, "#mast_sign_ms", flush)],
     },
-    "ks_vorsignal": {
+    "ks_distant_signal": {
         "arms": [(11, 13), (6, 8)],
         "screen": (3.5, 12.5, 9.5, 14),
         "lamps": {"green": (4.75, 10.5, 2.5), "yellow": (8.75, 10.5, 2.5)},
         "aspects": ["ks1", "ks1_blink", "ks2"],
-        "extras": lambda flush=False: [mastschild(6.25, 9.75, 0.5, 5, "#ne2", flush)],
+        "extras": lambda flush=False: [mast_sign(6.25, 9.75, 0.5, 5, "#ne2", flush)],
     },
 }
 
@@ -522,34 +522,34 @@ KS_TYPES = {
 # SignalOverlayRenderer. Lamps: (x, y, size); boxes: (x0, x1, y0, y1). The Zs8 uses the box
 # of the Zs6. "zs2v_inset": Zs2v sits in a free corner of the distant signal screen and needs no box.
 OVERLAYS = {
-    "hv_hauptsignal": {
-        "kennlicht": (4.9, 29, 1.25),
+    "hv_main_signal": {
+        "ident_light": (4.9, 29, 1.25),
         "zs1": [(7.25, 19.25, 1.5), (5.25, 16.75, 1.5), (9.25, 16.75, 1.5)], "zs1_blink": False,
         "zs7": [(5.25, 19.25, 1.5), (9.25, 19.25, 1.5), (7.25, 16.75, 1.5)],
         "zs2": (3, 7.75, 6.5, 11),
         "zs6": (8.25, 13, 6.5, 11),
     },
-    "hv_kombisignal": {
-        "kennlicht": (5, 30.25, 1),
+    "hv_combined_signal": {
+        "ident_light": (5, 30.25, 1),
         "zs1": [(7.25, 22.25, 1.5), (5.5, 20.5, 1.5), (9, 20.5, 1.5)], "zs1_blink": False,
         "zs7": [(5.5, 22.25, 1.5), (9, 22.25, 1.5), (7.25, 20.5, 1.5)],
         "zs2": (3.25, 6.25, 10.75, 16.5),
         "zs6": (9.75, 12.75, 10.75, 16.5),
         "zs2v": (3.5, 6.5, 7, 10.25), "zs2v_inset": True,
     },
-    "hv_vorsignal": {
+    "hv_distant_signal": {
         "zs2v": (3.5, 6.5, 8.25, 11.75), "zs2v_inset": True,
     },
-    "ks_hauptsignal": {
-        "kennlicht": (5, 26.25, 1.25),
+    "ks_main_signal": {
+        "ident_light": (5, 26.25, 1.25),
         "zs1": [(7.25, 16.5, 1.5)], "zs1_blink": True,
         "zs7": [(4.75, 19.75, 1.5), (9.75, 19.75, 1.5), (7.25, 16.5, 1.5)],
         "zs2": (3, 7.75, 10.5, 15.5),
         "zs6": (8.25, 13, 10.5, 15.5),
         "zs3": (5.5, 10.5, 28, 32),
     },
-    "ks_mehrabschnittssignal": {
-        "kennlicht": (4.25, 26, 1.25),
+    "ks_multi_section_signal": {
+        "ident_light": (4.25, 26, 1.25),
         "zs1": [(7.25, 17.75, 1.5)], "zs1_blink": True,
         "zs7": [(4.5, 23.75, 1.5), (10, 23.75, 1.5), (7.25, 17.75, 1.5)],
         "zs2": (3, 7.75, 12.75, 17),
@@ -558,7 +558,7 @@ OVERLAYS = {
         "zs3v": (3, 7.75, 8.25, 12.5),
         "zs2v": (8.25, 13, 8.25, 12.5),
     },
-    "ks_vorsignal": {
+    "ks_distant_signal": {
         "zs3v": (3.5, 7.5, 5.5, 9),
         "zs2v": (8.5, 12.5, 5.5, 9),
     },
@@ -638,9 +638,9 @@ def generate_overlays():
                 out(f"{key}_box", [] if spec.get(f"{key}_inset") else overlay_box(spec[key]))
                 for n in LETTERS:
                     out(f"{key}_{n}", overlay_digit(spec[key]), digit=tex(f"{key}_{n}"))
-        if "kennlicht" in spec:
-            out("kennlicht_off", [overlay_lamp(spec["kennlicht"], "white", False)])
-            out("kennlicht_on", [overlay_lamp(spec["kennlicht"], "white", True)])
+        if "ident_light" in spec:
+            out("ident_light_off", [overlay_lamp(spec["ident_light"], "white", False)])
+            out("ident_light_on", [overlay_lamp(spec["ident_light"], "white", True)])
         if "zs1" in spec:
             color = "white_blink" if spec["zs1_blink"] else "white"
             out("zs1_off", [overlay_lamp(place, "white", False) for place in spec["zs1"]])
@@ -672,7 +672,7 @@ def write_part(parts, name, elements, when, tall, bb=None, **extra):
             continue
         model_name_ = f"{name}_{half}" if half else name
         write_json(ASSETS / "models/block" / f"{model_name_}.json", {**model(half_elements, bb, **extra), **(
-            {"render_type": "minecraft:cutout"} if "mastschild_ms" in json.dumps(half_elements) else {})})
+            {"render_type": "minecraft:cutout"} if "mast_sign_ms" in json.dumps(half_elements) else {})})
         parts.append(({**when, "half": half} if half else when, model_name_))
 
 
@@ -702,7 +702,7 @@ def generate_ks():
             body = bb.body if bb else spec["extras"](dz > 0)
             # head mounted at the back: on the wall without, on the mast with tilt
             write = (lambda *args: write_tilted_part(*args, MAST_MOUNTS)) if dz else write_part
-            write(parts, f"{name}_schild{suffix}", shift_z(body, dz), when, tall, bb)
+            write(parts, f"{name}_sign{suffix}", shift_z(body, dz), when, tall, bb)
             for aspect in spec["aspects"]:
                 elements = bb.lamps_for(KS_LIT[aspect]) if bb else ks_screen(spec, KS_LIT[aspect])
                 write(parts, f"{name}_{aspect}{suffix}", shift_z(elements, dz), {"aspect": aspect, **when}, tall, bb)
@@ -725,7 +725,7 @@ def generate_ks():
             if bb and bb.display:
                 item["display"] = bb.display
         write_json(ASSETS / "models/item" / f"{name}.json",
-                   {**item, "render_type": "minecraft:cutout"} if "mastschild_ms" in json.dumps(item_elements) else item)
+                   {**item, "render_type": "minecraft:cutout"} if "mast_sign_ms" in json.dumps(item_elements) else item)
 
 
 def variants(props, model_for):
@@ -786,25 +786,25 @@ def write_tilted_part(parts, name, elements, when, tall, bb, tilt_mounts, **extr
 
 
 def generate_models():
-    haupt_bb, kombi_bb = BLOCKBENCH.get("hv_hauptsignal"), BLOCKBENCH.get("hv_kombisignal")
+    main_bb, combined_bb = BLOCKBENCH.get("hv_main_signal"), BLOCKBENCH.get("hv_combined_signal")
     for mount in MOUNTS:
         for a in HP:
-            for half, elements in split_tall(hauptsignal_elements(HP_LIT[a], mount)).items():
-                write_json(ASSETS / "models/block" / f"{model_name(f'hv_hauptsignal_{a}', mount)}_{half}.json",
-                           model(elements, haupt_bb))
+            for half, elements in split_tall(main_signal_elements(HP_LIT[a], mount)).items():
+                write_json(ASSETS / "models/block" / f"{model_name(f'hv_main_signal_{a}', mount)}_{half}.json",
+                           model(elements, main_bb))
         for a in VR:
-            write_json(ASSETS / "models/block" / f"{model_name(f'hv_vorsignal_{a}', mount)}.json",
-                       model(vorsignal_elements(VR_LIT[a], mount), BLOCKBENCH.get("hv_vorsignal")))
+            write_json(ASSETS / "models/block" / f"{model_name(f'hv_distant_signal_{a}', mount)}.json",
+                       model(distant_signal_elements(VR_LIT[a], mount), BLOCKBENCH.get("hv_distant_signal")))
         for hp in HP:
             for vr in VR + ["dark"]:
-                for half, elements in split_tall(kombisignal_elements(HP_LIT[hp] | VR_LIT[vr], mount)).items():
+                for half, elements in split_tall(combined_signal_elements(HP_LIT[hp] | VR_LIT[vr], mount)).items():
                     write_json(ASSETS / "models/block" /
-                               f"{model_name(f'hv_kombisignal_{hp}_{vr}', mount)}_{half}.json",
-                               model(elements, kombi_bb))
+                               f"{model_name(f'hv_combined_signal_{hp}_{vr}', mount)}_{half}.json",
+                               model(elements, combined_bb))
     for a in SH_LIT:
         for on_mast in (False, True):
-            write_json(ASSETS / "models/block" / f"sh_sperrsignal_{a}{'_mast' if on_mast else ''}.json",
-                       sperrsignal_model(SH_LIT[a], on_mast))
+            write_json(ASSETS / "models/block" / f"sh_shunting_signal_{a}{'_mast' if on_mast else ''}.json",
+                       shunting_signal_model(SH_LIT[a], on_mast))
     for name, builtin in MAST_BLOCKS.items():
         mast_bb = BLOCKBENCH.get(name)
         if mast_bb:
@@ -821,27 +821,27 @@ def generate_models():
             f"rotation={n}": {"model": f"{MOD_ID}:block/{models[n % 4]}", **({"y": 90 * (n // 4)} if n >= 4 else {})}
             for n in range(16)}})
 
-    write_json(ASSETS / "blockstates/hv_hauptsignal.json",
+    write_json(ASSETS / "blockstates/hv_main_signal.json",
                variants([("aspect", HP), ("mount", MOUNTS), ("half", HALVES), ("tilt", TILTS)],
-                        lambda s: tilted(model_name(f"hv_hauptsignal_{s['aspect']}", s["mount"]) + f"_{s['half']}",
+                        lambda s: tilted(model_name(f"hv_main_signal_{s['aspect']}", s["mount"]) + f"_{s['half']}",
                                          s["mount"], s["tilt"])))
-    write_json(ASSETS / "blockstates/hv_vorsignal.json",
+    write_json(ASSETS / "blockstates/hv_distant_signal.json",
                variants([("aspect", VR), ("mount", MOUNTS), ("tilt", TILTS)],
-                        lambda s: tilted(model_name(f"hv_vorsignal_{s['aspect']}", s["mount"]), s["mount"], s["tilt"])))
-    write_json(ASSETS / "blockstates/hv_kombisignal.json",
+                        lambda s: tilted(model_name(f"hv_distant_signal_{s['aspect']}", s["mount"]), s["mount"], s["tilt"])))
+    write_json(ASSETS / "blockstates/hv_combined_signal.json",
                variants([("aspect", HP), ("distant", VR + ["dark"]), ("mount", MOUNTS), ("half", HALVES),
                          ("tilt", TILTS)],
-                        lambda s: tilted(model_name(f"hv_kombisignal_{s['aspect']}_{s['distant']}", s["mount"])
+                        lambda s: tilted(model_name(f"hv_combined_signal_{s['aspect']}_{s['distant']}", s["mount"])
                                          + f"_{s['half']}", s["mount"], s["tilt"])))
-    write_json(ASSETS / "blockstates/sh_sperrsignal.json",
+    write_json(ASSETS / "blockstates/sh_shunting_signal.json",
                variants([("aspect", list(SH_LIT)), ("mast", ["false", "true"])],
-                        lambda s: f"sh_sperrsignal_{s['aspect']}{'_mast' if s['mast'] == 'true' else ''}"))
+                        lambda s: f"sh_shunting_signal_{s['aspect']}{'_mast' if s['mast'] == 'true' else ''}"))
 
-    write_json(ASSETS / "models/item/hv_hauptsignal.json",
-               tall_item_model(hauptsignal_elements(HP_LIT["hp1"], "none"), haupt_bb))
-    write_json(ASSETS / "models/item/hv_kombisignal.json",
-               tall_item_model(kombisignal_elements(HP_LIT["hp1"] | VR_LIT["vr1"], "none"), kombi_bb))
-    items = {"hv_vorsignal": "hv_vorsignal_vr1", "sh_sperrsignal": "sh_sperrsignal_sh0", **{m: m for m in MAST_BLOCKS}}
+    write_json(ASSETS / "models/item/hv_main_signal.json",
+               tall_item_model(main_signal_elements(HP_LIT["hp1"], "none"), main_bb))
+    write_json(ASSETS / "models/item/hv_combined_signal.json",
+               tall_item_model(combined_signal_elements(HP_LIT["hp1"] | VR_LIT["vr1"], "none"), combined_bb))
+    items = {"hv_distant_signal": "hv_distant_signal_vr1", "sh_shunting_signal": "sh_shunting_signal_sh0", **{m: m for m in MAST_BLOCKS}}
     for item, parent in items.items():
         bb = BLOCKBENCH.get(item)
         write_json(ASSETS / "models/item" / f"{item}.json", {"parent": f"{MOD_ID}:block/{parent}", **(
@@ -851,38 +851,38 @@ def generate_models():
 # --- Semaphore main signals (three blocks tall; the overlay renderer draws the arms, here mast and lanterns) ---
 
 # block -> number of arms
-FORM_TYPES = {"form_hauptsignal_1": 1, "form_hauptsignal_2": 2}
+SEMAPHORE_TYPES = {"semaphore_signal_1": 1, "semaphore_signal_2": 2}
 # aspect -> lantern pattern: one arm has no Hp2; without identification light "off" shows like Hp0
-FORM_LANTERNS = {1: {"hp0": "hp0", "hp1": "hp1", "hp2": "hp1", "off": "hp0"},
+SEMAPHORE_LANTERNS = {1: {"hp0": "hp0", "hp1": "hp1", "hp2": "hp1", "off": "hp0"},
                  2: {"hp0": "hp0", "hp1": "hp1", "hp2": "hp2", "off": "hp0"}}
 # lantern per arm: bottom edge y; upper lantern red/green, lower one yellow only at Hp2
-FORM_LANTERN_Y = (39.5, 23.5)
-FORM_LIT = {"hp0": {0: "red"}, "hp1": {0: "green"}, "hp2": {0: "green", 1: "yellow"}}
+SEMAPHORE_LANTERN_Y = (39.5, 23.5)
+SEMAPHORE_LIT = {"hp0": {0: "red"}, "hp1": {0: "green"}, "hp2": {0: "green", 1: "yellow"}}
 # height of the wall brackets or bracket rods to the signal mast
-FORM_ARMS = [(40, 42), (24, 26), (6, 8)]
+SEMAPHORE_ARMS = [(40, 42), (24, 26), (6, 8)]
 # pivots of the arms in model space (px), like SignalOverlayRenderer.ARM_PIVOTS
-FORM_PIVOTS = ((6, 42, 5), (6, 26, 5))
+SEMAPHORE_PIVOTS = ((6, 42, 5), (6, 26, 5))
 
 
-def form_head(arms, lantern):
+def semaphore_head(arms, lantern):
     """Bearings of the arms on the mast and lanterns to the left of the mast (viewer's view)."""
     elements = []
     for arm in range(arms):
-        px, py, pz = FORM_PIVOTS[arm]
-        elements.append(box([px - 0.5, py - 1, pz - 0.25], [6.5, py + 1, 6.5], "#mast", name="lager"))
-        y = FORM_LANTERN_Y[arm]
+        px, py, pz = SEMAPHORE_PIVOTS[arm]
+        elements.append(box([px - 0.5, py - 1, pz - 0.25], [6.5, py + 1, 6.5], "#mast", name="bearing"))
+        y = SEMAPHORE_LANTERN_Y[arm]
         x0, x1 = mirror_x(3, 6.5)
-        elements.append(box([x0, y, 4], [x1, y + 4, 6.5], "#screen", name="laterne"))
-        color = FORM_LIT[lantern].get(arm)
-        elements.append(lamp(3.5, y + 0.75, 2.5, color or "red", color is not None, name="lampe"))
+        elements.append(box([x0, y, 4], [x1, y + 4, 6.5], "#screen", name="lantern"))
+        color = SEMAPHORE_LIT[lantern].get(arm)
+        elements.append(lamp(3.5, y + 0.75, 2.5, color or "red", color is not None, name="lamp"))
     return elements
 
 
-def form_elements(arms, lantern, mount):
-    return mounted(form_head(arms, lantern), mount, FORM_ARMS, 48)
+def semaphore_elements(arms, lantern, mount):
+    return mounted(semaphore_head(arms, lantern), mount, SEMAPHORE_ARMS, 48)
 
 
-def form_arm_model():
+def semaphore_arm_model():
     """Arm with pivot (8, 8, 8): blade and round end disc towards -x (right as seen from the train), bearing."""
     def blade(x0, x1, half):
         element = box([x0, 8 - half, 7.75], [x1, 8 + half, 8.25], "#mast", north="#arm")
@@ -891,16 +891,16 @@ def form_arm_model():
     elements = [blade(-12, -7, 2.5), blade(-7, 9, 1.5),
                 box([6.25, 6.25, 7.25], [9.75, 9.75, 8.75], "#mast")]
     return {"parent": "block/block",
-            "textures": {"particle": tex("form_arm"), "arm": tex("form_arm"), "arm_back": tex("form_arm_back"),
+            "textures": {"particle": tex("semaphore_arm"), "arm": tex("semaphore_arm"), "arm_back": tex("semaphore_arm_back"),
                          "mast": tex("signal_mast")},
             "elements": with_uvs(elements)}
 
 
 def arm_at(arm, angle):
     """Arm as fixed elements in position 0° (horizontal) or 90° (hanging), for the item model."""
-    px, py, pz = FORM_PIVOTS[arm]
+    px, py, pz = SEMAPHORE_PIVOTS[arm]
     result = []
-    for e in form_arm_model()["elements"]:
+    for e in semaphore_arm_model()["elements"]:
         (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
         dz = pz - 8
         if angle == 0:
@@ -926,12 +926,12 @@ def scaled(elements, factor):
 
 
 def generate_form():
-    write_json(ASSETS / "models/block/form_arm.json", form_arm_model())
-    for name, arms in FORM_TYPES.items():
-        lanterns = FORM_LANTERNS[arms]
+    write_json(ASSETS / "models/block/semaphore_arm.json", semaphore_arm_model())
+    for name, arms in SEMAPHORE_TYPES.items():
+        lanterns = SEMAPHORE_LANTERNS[arms]
         for lantern in sorted(set(lanterns.values())):
             for mount in MOUNTS:
-                for part, elements in split_parts(form_elements(arms, lantern, mount), 3).items():
+                for part, elements in split_parts(semaphore_elements(arms, lantern, mount), 3).items():
                     write_json(ASSETS / "models/block" / f"{model_name(f'{name}_{lantern}', mount)}_{part}.json",
                                model(elements))
         write_json(ASSETS / "blockstates" / f"{name}.json",
@@ -940,30 +940,30 @@ def generate_form():
                                 model_name(f"{name}_{lanterns[st['aspect']]}", st["mount"]) + f"_{st['part']}",
                                 st["mount"], st["tilt"])))
         # item: signal at Hp0 with fixed arms, scaled down to two thirds
-        item_elements = form_elements(arms, "hp0", "none") + arm_at(0, 0) + (arm_at(1, 90) if arms == 2 else [])
+        item_elements = semaphore_elements(arms, "hp0", "none") + arm_at(0, 0) + (arm_at(1, 90) if arms == 2 else [])
         write_json(ASSETS / "models/item" / f"{name}.json",
-                   {**model(scaled(item_elements, 2 / 3), arm=tex("form_arm"), arm_back=tex("form_arm_back")),
+                   {**model(scaled(item_elements, 2 / 3), arm=tex("semaphore_arm"), arm_back=tex("semaphore_arm_back")),
                     "display": TALL_ITEM_DISPLAY})
 
 
 def generate_data():
-    blocks = ["hv_hauptsignal", "hv_vorsignal", "hv_kombisignal", "sh_sperrsignal", "ks_hauptsignal",
-              "ks_vorsignal", "ks_mehrabschnittssignal", *FORM_TYPES, *MAST_BLOCKS]
-    blocks += ["ampel_mast", "zebrastreifen_mast", "fussgaengerampel", "ampel_steuergeraet"]
-    blocks += ["andreaskreuz", "bue_lichtzeichen", "bue_blinklicht", "bue_schranke", "bue_steuerung"]
+    blocks = ["hv_main_signal", "hv_distant_signal", "hv_combined_signal", "sh_shunting_signal", "ks_main_signal",
+              "ks_distant_signal", "ks_multi_section_signal", *SEMAPHORE_TYPES, *MAST_BLOCKS]
+    blocks += ["traffic_mast", "crosswalk_mast", "pedestrian_light", "traffic_controller"]
+    blocks += ["st_andrews_cross", "crossing_light", "crossing_flasher", "crossing_barrier", "crossing_controller"]
     for b in blocks:
         conditions = [{"condition": "minecraft:survives_explosion"}]
-        if b in TALL_BLOCKS or b in FORM_TYPES:
+        if b in TALL_BLOCKS or b in SEMAPHORE_TYPES:
             # only the lowest part drops the signal
             conditions.append({"condition": "minecraft:block_state_property", "block": f"{MOD_ID}:{b}",
-                               "properties": {"part" if b in FORM_TYPES else "half": "lower"}})
+                               "properties": {"part" if b in SEMAPHORE_TYPES else "half": "lower"}})
         write_json(DATA / MOD_ID / "loot_table/blocks" / f"{b}.json", {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{MOD_ID}:{b}"}],
                        "conditions": conditions}],
         })
     write_json(DATA / "minecraft/tags/block/mineable/pickaxe.json",
-               {"values": [f"{MOD_ID}:{b}" for b in blocks + ["ampel_mast_schaft"]]})
+               {"values": [f"{MOD_ID}:{b}" for b in blocks + ["traffic_mast_pole"]]})
 
 
 # --- Recipes ---
@@ -1009,7 +1009,7 @@ def generate_recipes():
             if len(r["pattern"]) > 3 or any(len(row) > 3 for row in r["pattern"]):
                 errors.append(f"{name}: pattern larger than 3x3")
             if len({len(row) for row in r["pattern"]}) > 1:
-                errors.append(f"{name}: Musterzeilen unterschiedlich lang")
+                errors.append(f"{name}: pattern rows have different lengths")
             for c in sorted(used - set(r["key"])):
                 errors.append(f"{name}: character '{c}' in the pattern has no ingredient")
             for c in sorted(set(r["key"]) - used):
@@ -1020,7 +1020,7 @@ def generate_recipes():
     for unknown in sorted(set(seen) - items):
         errors.append(f"{unknown}: not an item of this mod")
     if errors:
-        sys.exit("Fehler in tools/recipes.py:\n  " + "\n  ".join(errors))
+        sys.exit("Errors in tools/recipes.py:\n  " + "\n  ".join(errors))
 
     for name, r in seen.items():
         result = {"count": r["count"], "id": full_id(name)}
@@ -1065,7 +1065,7 @@ TRAFFIC_TEXTURES = {
     "lamp_yellow_blink": tex("lamp_yellow_blink"),
 }
 # vehicle signal head: lamp -> bottom edge (px); lamps 4 px in size, red on top
-KFZ_LAMPS = {"red": 11, "yellow": 6, "green": 1}
+VEHICLE_LAMPS = {"red": 11, "yellow": 6, "green": 1}
 PED_LAMPS = {"red": 9, "green": 2}  # pedestrian light, lamps 6 px in size
 
 
@@ -1074,16 +1074,16 @@ def traffic_model(elements, **textures):
             "elements": [{k: v for k, v in e.items() if k != "name"} for e in with_uvs(elements)]}
 
 
-def kfz_head():
+def vehicle_head():
     """Signal head without lamps: housing and hoods. Its back sits against the arm or pole."""
     elements = [box([5, 0, 4], [11, 16, 7], "#screen")]
-    for y in KFZ_LAMPS.values():
+    for y in VEHICLE_LAMPS.values():
         elements.append(box([5.5, y + 4, 2], [10.5, y + 4.5, 4], "#screen"))
     return elements
 
 
-def kfz_lamp(color, texture):
-    y = KFZ_LAMPS[color]
+def vehicle_lamp(color, texture):
+    y = VEHICLE_LAMPS[color]
     element = box([6, y, 3.5], [10, y + 4, 4], "#screen", north=texture)
     return [glow(element) if texture != "#lamp_off" else element]
 
@@ -1143,58 +1143,58 @@ def generate_traffic():
     folder = ASSETS / "models/block/traffic"
     write_json(folder / "beam.json", traffic_model([box([0, -2, -2], [16, 2, 2], "#mast")]))
     write_json(folder / "end_cap.json", traffic_model([box([-0.25, -2.5, -2.5], [0.75, 2.5, 2.5], "#mast")]))
-    write_json(folder / "kfz_head.json", traffic_model(kfz_head()))
-    for color in KFZ_LAMPS:
-        write_json(folder / f"kfz_{color}_off.json", traffic_model(kfz_lamp(color, "#lamp_off")))
-        write_json(folder / f"kfz_{color}_on.json", traffic_model(kfz_lamp(color, f"#lamp_{color}")))
-    write_json(folder / "kfz_yellow_blink.json", traffic_model(kfz_lamp("yellow", "#lamp_yellow_blink")))
+    write_json(folder / "vehicle_head.json", traffic_model(vehicle_head()))
+    for color in VEHICLE_LAMPS:
+        write_json(folder / f"vehicle_{color}_off.json", traffic_model(vehicle_lamp(color, "#lamp_off")))
+        write_json(folder / f"vehicle_{color}_on.json", traffic_model(vehicle_lamp(color, f"#lamp_{color}")))
+    write_json(folder / "vehicle_yellow_blink.json", traffic_model(vehicle_lamp("yellow", "#lamp_yellow_blink")))
     zebra = {name: tex(name) for name in ("zebra_sign", "zebra_sign_lit", "zebra_light_on", "zebra_light_off")}
     write_json(folder / "zebra_lamp.json", traffic_model(zebra_lamp(False), **zebra))
     write_json(folder / "zebra_lamp_on.json", traffic_model(zebra_lamp(True), **zebra))
     write_json(folder / "zebra_sign.json", traffic_model(zebra_sign(), **zebra))
 
     pole = box([6, 0, 6], [10, 16, 10], "#mast")
-    write_json(ASSETS / "models/block/ampel_mast_schaft.json", traffic_model([pole]))
-    write_json(ASSETS / "models/block/ampel_mast.json",
+    write_json(ASSETS / "models/block/traffic_mast_pole.json", traffic_model([pole]))
+    write_json(ASSETS / "models/block/traffic_mast.json",
                traffic_model([box([4.5, 0, 4.5], [11.5, 1, 11.5], "#mast"), pole]))
-    write_json(ASSETS / "blockstates/ampel_mast.json",
-               {"variants": {"": {"model": f"{MOD_ID}:block/ampel_mast"}}})
+    write_json(ASSETS / "blockstates/traffic_mast.json",
+               {"variants": {"": {"model": f"{MOD_ID}:block/traffic_mast"}}})
     # crosswalk mast: same base; lamp and sign are drawn by the renderer
-    write_json(ASSETS / "blockstates/zebrastreifen_mast.json",
-               {"variants": {"": {"model": f"{MOD_ID}:block/ampel_mast"}}})
+    write_json(ASSETS / "blockstates/crosswalk_mast.json",
+               {"variants": {"": {"model": f"{MOD_ID}:block/traffic_mast"}}})
     # pole, optionally with an attached pedestrian light
-    schaft_parts = [{"apply": {"model": f"{MOD_ID}:block/ampel_mast_schaft"}}]
+    pole_parts = [{"apply": {"model": f"{MOD_ID}:block/traffic_mast_pole"}}]
     for aspect in ("off", "red", "green"):
         for facing, y in FACINGS.items():
-            apply = {"model": f"{MOD_ID}:block/fussgaengerampel_mast_{aspect}"}
+            apply = {"model": f"{MOD_ID}:block/pedestrian_light_mast_{aspect}"}
             if y:
                 apply["y"] = y
-            schaft_parts.append({"when": {"pedestrian": "true", "facing": facing, "aspect": aspect},
+            pole_parts.append({"when": {"pedestrian": "true", "facing": facing, "aspect": aspect},
                                  "apply": apply})
-    write_json(ASSETS / "blockstates/ampel_mast_schaft.json", {"multipart": schaft_parts})
+    write_json(ASSETS / "blockstates/traffic_mast_pole.json", {"multipart": pole_parts})
 
     ped_textures = {f"ped_{c}_{s}": tex(f"ped_{c}_{s}") for c in PED_LAMPS for s in ("on", "off")}
     for aspect in ("off", "red", "green"):
-        write_json(ASSETS / f"models/block/fussgaengerampel_{aspect}.json",
+        write_json(ASSETS / f"models/block/pedestrian_light_{aspect}.json",
                    traffic_model(pedestrian_elements(aspect), signal_mast=tex("signal_mast"),
                                  particle=tex("signal_screen"), **ped_textures))
-        write_json(ASSETS / f"models/block/fussgaengerampel_mast_{aspect}.json",
+        write_json(ASSETS / f"models/block/pedestrian_light_mast_{aspect}.json",
                    traffic_model(pedestrian_elements(aspect, on_mast=True),
                                  particle=tex("signal_screen"), **ped_textures))
-    write_json(ASSETS / "blockstates/fussgaengerampel.json",
-               variants([("aspect", ["off", "red", "green"])], lambda s: f"fussgaengerampel_{s['aspect']}"))
+    write_json(ASSETS / "blockstates/pedestrian_light.json",
+               variants([("aspect", ["off", "red", "green"])], lambda s: f"pedestrian_light_{s['aspect']}"))
 
     cabinet = [box([1.5, 0, 2.5], [14.5, 1, 12.5], "#concrete"),
                box([2, 1, 3], [14, 15, 12], "#cabinet", north="#cabinet_front")]
-    write_json(ASSETS / "models/block/ampel_steuergeraet.json",
+    write_json(ASSETS / "models/block/traffic_controller.json",
                traffic_model(cabinet, concrete=tex("concrete"), cabinet=tex("traffic_cabinet"),
                              cabinet_front=tex("traffic_cabinet_front"), particle=tex("traffic_cabinet")))
-    write_json(ASSETS / "blockstates/ampel_steuergeraet.json",
-               variants([], lambda s: "ampel_steuergeraet"))
+    write_json(ASSETS / "blockstates/traffic_controller.json",
+               variants([], lambda s: "traffic_controller"))
 
-    write_json(ASSETS / "models/item/fussgaengerampel.json", {"parent": f"{MOD_ID}:block/fussgaengerampel_green"})
-    write_json(ASSETS / "models/item/ampel_steuergeraet.json", {"parent": f"{MOD_ID}:block/ampel_steuergeraet"})
-    for item in ("ampel_mast", "zebrastreifen_mast", "ampel_programmierer"):
+    write_json(ASSETS / "models/item/pedestrian_light.json", {"parent": f"{MOD_ID}:block/pedestrian_light_green"})
+    write_json(ASSETS / "models/item/traffic_controller.json", {"parent": f"{MOD_ID}:block/traffic_controller"})
+    for item in ("traffic_mast", "crosswalk_mast", "traffic_linker"):
         write_json(ASSETS / "models/item" / f"{item}.json",
                    {"parent": "item/generated", "textures": {"layer0": f"{MOD_ID}:item/{item}"}})
 
@@ -1257,7 +1257,7 @@ def generate_zebra_textures():
     # sign on the pole
     d.rectangle([8, 9, 10, 11], fill=blue)
     d.point([(9, 10)], fill=white)
-    save_item(icon, "zebrastreifen_mast")
+    save_item(icon, "crosswalk_mast")
 
 
 # --- Level crossing ---
@@ -1268,18 +1268,18 @@ CROSSING_TEXTURES = {
     "particle": tex("signal_mast"),
     "mast": tex("signal_mast"),
     "screen": tex("signal_screen"),
-    "backplate": tex("bue_backplate"),
+    "backplate": tex("crossing_backplate"),
     "lamp_off": tex("lamp_off"),
     "lamp_red": tex("lamp_red"),
     "lamp_yellow": tex("lamp_yellow"),
     "lamp_red_blink": tex("lamp_red_blink"),
-    "andreaskreuz": tex("andreaskreuz"),
+    "st_andrews_cross": tex("st_andrews_cross"),
     "housing": tex("traffic_mast"),
     "concrete": tex("concrete"),
-    "boom": tex("bue_schrankenbaum"),
+    "boom": tex("crossing_boom"),
 }
 # crossing light: lamp -> bottom edge (px); lamps 5 px in size, yellow above red
-BUE_LAMPS = {"yellow": 9, "red": 2.5}
+CROSSING_LAMPS = {"yellow": 9, "red": 2.5}
 
 
 def crossing_model(elements):
@@ -1294,14 +1294,14 @@ def crossing_post(height=16):
 def cross_board(angle, z0):
     """One bar of the St. Andrew's cross, rotated around the viewing axis; front and back show the
     sign texture (white with red border)."""
-    element = box([-2, 7, z0], [18, 10, z0 + 0.75], "#andreaskreuz")
+    element = box([-2, 7, z0], [18, 10, z0 + 0.75], "#st_andrews_cross")
     for side in ("north", "south"):
-        element["faces"][side] = {"texture": "#andreaskreuz", "uv": [0, 0, 16, 16]}
+        element["faces"][side] = {"texture": "#st_andrews_cross", "uv": [0, 0, 16, 16]}
     element["rotation"] = {"origin": [8, 8.5, z0], "axis": "z", "angle": angle}
     return element
 
 
-def andreaskreuz_elements():
+def st_andrews_cross_elements():
     # two bars slightly offset one behind the other, so that the faces do not overlap in the middle
     return [crossing_post(10), cross_board(45, 5.25), cross_board(-45, 6)]
 
@@ -1312,15 +1312,15 @@ def crossing_lamp(vy0, size, texture, lit):
     return [glow(element) if lit else element, hood]
 
 
-def lichtzeichen_elements(phase):
+def crossing_light_elements(phase):
     elements = [crossing_post(), box([3, 1, 5.5], [13, 15, 6.5], "#screen", north="#backplate")]
-    for color, y in BUE_LAMPS.items():
+    for color, y in CROSSING_LAMPS.items():
         lit = phase == color
         elements += crossing_lamp(y, 5, f"#lamp_{color}" if lit else "#lamp_off", lit)
     return elements
 
 
-def blinklicht_elements(phase):
+def crossing_flasher_elements(phase):
     lit = phase == "red"
     return [crossing_post(), box([3.5, 3, 5.5], [12.5, 13, 6.5], "#screen", north="#backplate"),
             *crossing_lamp(5, 6, "#lamp_red_blink" if lit else "#lamp_off", lit)]
@@ -1367,12 +1367,12 @@ def controller_elements(active):
 
 
 def generate_crossing():
-    write_json(ASSETS / "models/block/andreaskreuz.json", crossing_model(andreaskreuz_elements()))
-    write_json(ASSETS / "blockstates/andreaskreuz.json", variants([], lambda s: "andreaskreuz"))
-    write_json(ASSETS / "models/item/andreaskreuz.json", {"parent": f"{MOD_ID}:block/andreaskreuz"})
+    write_json(ASSETS / "models/block/st_andrews_cross.json", crossing_model(st_andrews_cross_elements()))
+    write_json(ASSETS / "blockstates/st_andrews_cross.json", variants([], lambda s: "st_andrews_cross"))
+    write_json(ASSETS / "models/item/st_andrews_cross.json", {"parent": f"{MOD_ID}:block/st_andrews_cross"})
 
-    for block, phases, elements in (("bue_lichtzeichen", ["off", "yellow", "red"], lichtzeichen_elements),
-                                    ("bue_blinklicht", ["off", "red"], blinklicht_elements)):
+    for block, phases, elements in (("crossing_light", ["off", "yellow", "red"], crossing_light_elements),
+                                    ("crossing_flasher", ["off", "red"], crossing_flasher_elements)):
         for phase in phases:
             write_json(ASSETS / f"models/block/{block}_{phase}.json", crossing_model(elements(phase)))
         write_json(ASSETS / f"blockstates/{block}.json",
@@ -1380,28 +1380,28 @@ def generate_crossing():
         write_json(ASSETS / f"models/item/{block}.json", {"parent": f"{MOD_ID}:block/{block}_red"})
 
     # controller: control box with status light
-    cabinet = {"cabinet": tex("traffic_cabinet"), "cabinet_front": tex("bue_steuerung_front")}
+    cabinet = {"cabinet": tex("traffic_cabinet"), "cabinet_front": tex("crossing_controller_front")}
     for active in ("false", "true"):
-        write_json(ASSETS / f"models/block/bue_steuerung_{'on' if active == 'true' else 'off'}.json",
+        write_json(ASSETS / f"models/block/crossing_controller_{'on' if active == 'true' else 'off'}.json",
                    {**crossing_model(controller_elements(active == "true")),
                     "textures": {**CROSSING_TEXTURES, **cabinet, "particle": tex("traffic_cabinet")}})
-    write_json(ASSETS / "blockstates/bue_steuerung.json",
+    write_json(ASSETS / "blockstates/crossing_controller.json",
                variants([("active", ["false", "true"])],
-                        lambda s: f"bue_steuerung_{'on' if s['active'] == 'true' else 'off'}"))
-    write_json(ASSETS / "models/item/bue_steuerung.json", {"parent": f"{MOD_ID}:block/bue_steuerung_off"})
+                        lambda s: f"crossing_controller_{'on' if s['active'] == 'true' else 'off'}"))
+    write_json(ASSETS / "models/item/crossing_controller.json", {"parent": f"{MOD_ID}:block/crossing_controller_off"})
 
     # barrier: drive as block model, the CrossingBarrierRenderer draws the boom from segments
-    write_json(ASSETS / "models/block/bue_schranke.json", crossing_model(barrier_housing()))
-    write_json(ASSETS / "blockstates/bue_schranke.json",
-               variants([("side", ["left", "right"]), ("closed", ["false", "true"])], lambda s: "bue_schranke"))
-    write_json(ASSETS / "models/block/bue_schrankenbaum.json", crossing_model([boom_segment()]))
-    write_json(ASSETS / "models/block/bue_schrankenbaum_ende.json", crossing_model(boom_tip()))
+    write_json(ASSETS / "models/block/crossing_barrier.json", crossing_model(barrier_housing()))
+    write_json(ASSETS / "blockstates/crossing_barrier.json",
+               variants([("side", ["left", "right"]), ("closed", ["false", "true"])], lambda s: "crossing_barrier"))
+    write_json(ASSETS / "models/block/crossing_boom.json", crossing_model([boom_segment()]))
+    write_json(ASSETS / "models/block/crossing_boom_end.json", crossing_model(boom_tip()))
     # item: drive with a short horizontal boom to the left
     px, py, pz = BARRIER_PIVOT
     item_boom = box([px, py - 1.25, pz - 0.75], [px + 16, py + 1.25, pz + 0.75], "#boom")
     for side in ("north", "south", "up", "down"):
         item_boom["faces"][side] = {"texture": "#boom", "uv": [0, 0, 16, 16]}
-    write_json(ASSETS / "models/item/bue_schranke.json",
+    write_json(ASSETS / "models/item/crossing_barrier.json",
                {**crossing_model(barrier_housing() + [item_boom]),
                 "display": {"gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]}}})
 
@@ -1419,7 +1419,7 @@ def generate_crossing_textures(lamp_img, off, colors):
     # contrast screen behind crossing light and flashing light: black with white border
     plate = Image.new("RGBA", (16, 16), (16, 16, 18, 255))
     ImageDraw.Draw(plate).rectangle([0, 0, 15, 15], outline=(235, 235, 235, 255))
-    save(plate, "bue_backplate")
+    save(plate, "crossing_backplate")
 
     # St. Andrew's cross bar: white with red border; the texture is stretched to 20 x 3 px,
     # hence wider borders at the top and bottom than at the ends
@@ -1429,14 +1429,14 @@ def generate_crossing_textures(lamp_img, off, colors):
     d.rectangle([0, 12, 15, 15], fill=(205, 25, 30, 255))
     d.rectangle([0, 0, 0, 15], fill=(205, 25, 30, 255))
     d.rectangle([15, 0, 15, 15], fill=(205, 25, 30, 255))
-    save(cross, "andreaskreuz")
+    save(cross, "st_andrews_cross")
 
     # barrier boom: red and white fields, two per block
     boom = Image.new("RGBA", (16, 16), (240, 240, 236, 255))
     d = ImageDraw.Draw(boom)
     d.rectangle([0, 0, 3, 15], fill=(205, 25, 30, 255))
     d.rectangle([8, 0, 11, 15], fill=(205, 25, 30, 255))
-    save(boom, "bue_schrankenbaum")
+    save(boom, "crossing_boom")
 
     # front of the level crossing controller: door with a small St. Andrew's cross
     with Image.open(ASSETS / "textures/block/traffic_cabinet_front.png") as base:
@@ -1444,7 +1444,7 @@ def generate_crossing_textures(lamp_img, off, colors):
     d = ImageDraw.Draw(front)
     d.line([(4, 6), (11, 12)], fill=(205, 25, 30, 255), width=2)
     d.line([(4, 12), (11, 6)], fill=(205, 25, 30, 255), width=2)
-    save(front, "bue_steuerung_front")
+    save(front, "crossing_controller_front")
 
 
 def save_item(img, name):
@@ -1524,7 +1524,7 @@ def generate_traffic_textures(lamp_img, off, colors):
     d.rectangle([2, 4, 4, 11], fill=(20, 20, 22, 255))
     for y, c in ((5, (230, 40, 30)), (7, (240, 190, 30)), (9, (40, 220, 90))):
         d.point([(3, y)], fill=(*c, 255))
-    save_item(icon, "ampel_mast")
+    save_item(icon, "traffic_mast")
 
     tool = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     d = ImageDraw.Draw(tool)
@@ -1536,22 +1536,22 @@ def generate_traffic_textures(lamp_img, off, colors):
     d.line([(6, 7), (10, 7)], fill=(40, 210, 90, 255))
     for x, y in ((6, 10), (8, 10), (10, 10), (6, 12), (8, 12), (10, 12)):
         d.point([(x, y)], fill=(70, 70, 74, 255))
-    save_item(tool, "ampel_programmierer")
+    save_item(tool, "traffic_linker")
 
 
 # --- Custom models from Blockbench (tools/models/<block>.json, format "Java Block/Item") ---
 
 # element names (or group names) with a special role; an appended number is allowed ("arm2", "lamp_red3")
-OVERLAY_MARKERS = ("kennlicht", "zs1", "zs7", "zs2v", "zs2", "zs6", "zs3v", "zs3")
-ROLE = re.compile(r"^(mast|arm|sockel|" + "|".join(OVERLAY_MARKERS) + r")\d*$")
+OVERLAY_MARKERS = ("ident_light", "zs1", "zs7", "zs2v", "zs2", "zs6", "zs3v", "zs3")
+ROLE = re.compile(r"^(mast|arm|base|" + "|".join(OVERLAY_MARKERS) + r")\d*$")
 LAMP = re.compile(r"^lamp_([a-z_]*[a-z])\d*$")
 ANGLES = {-45, -22.5, 0, 22.5, 45}
 
 
 def signal_lamps():
     """Block -> allowed lamp names."""
-    lamps = {"hv_hauptsignal": set(HV_HAUPT["lamps"]), "hv_vorsignal": set(HV_VOR["lamps"]),
-             "hv_kombisignal": set(HV_KOMBI["lamps"]) | set(HV_KOMBI["vr_lamps"]), "sh_sperrsignal": set(SH_LAMPS)}
+    lamps = {"hv_main_signal": set(HV_MAIN["lamps"]), "hv_distant_signal": set(HV_VOR["lamps"]),
+             "hv_combined_signal": set(HV_COMBINED["lamps"]) | set(HV_COMBINED["vr_lamps"]), "sh_shunting_signal": set(SH_LAMPS)}
     lamps.update({name: set(spec["lamps"]) for name, spec in KS_TYPES.items()})
     lamps.update({name: set() for name in MAST_BLOCKS})  # signal mast blocks: solid body only
     return lamps
@@ -1573,8 +1573,8 @@ class BlockbenchModel:
       lamp_<name>  lamp; the north face becomes the lamp texture (on/off) per aspect
       mast         only visible when free-standing (otherwise brackets); if missing, the built-in mast is used
       arm          marker: height of the wall brackets, not drawn itself
-      sockel       nur Lichtsperrsignal: Fuß, wenn es nicht auf einem Signalmast steht
-      kennlicht, zs1, zs7, zs2, zs2v, zs6, zs3, zs3v
+      base         light shunting signal only: base, if it does not stand on a signal mast
+      ident_light, zs1, zs7, zs2, zs2v, zs6, zs3, zs3v
                    marker: position of the overlay indicator; the script draws lamp or box
                    and symbol there (zs1/zs7: one element per lamp)
     Everything else is solid signal body.
@@ -1585,7 +1585,7 @@ class BlockbenchModel:
         data = json.loads(path.read_text(encoding="utf-8"))
         self.display = data.get("display")
         self.textures = {key: self.texture_ref(value) for key, value in data.get("textures", {}).items()}
-        self.body, self.lamps, self.mast, self.arm_heights, self.sockel = [], [], [], [], []
+        self.body, self.lamps, self.mast, self.arm_heights, self.base = [], [], [], [], []
         self.overlay = {}  # marker -> elements
         group_role = {}
         self.collect_groups(data.get("groups", []), None, group_role)
@@ -1608,8 +1608,8 @@ class BlockbenchModel:
                 self.mast.append(element)
             elif role[0] == "arm":
                 self.arm_heights.append((element["from"][1], element["to"][1]))
-            elif role[0] == "sockel":
-                self.sockel.append(element)
+            elif role[0] == "base":
+                self.base.append(element)
             else:
                 self.overlay.setdefault(role[0], []).append(element)
 
@@ -1617,10 +1617,10 @@ class BlockbenchModel:
         if missing:
             self.warn("no lamp for " + ", ".join(f"lamp_{n}" for n in sorted(missing))
                       + " – aspects with these lamps stay dark there")
-        if block == "sh_sperrsignal" and (self.mast or self.arm_heights):
-            self.warn("mast/arm werden beim Lichtsperrsignal nicht verwendet (Fuß: 'sockel')")
-        if block != "sh_sperrsignal" and self.sockel:
-            self.warn("'sockel' gibt es nur beim Lichtsperrsignal; diese Elemente werden ignoriert")
+        if block == "sh_shunting_signal" and (self.mast or self.arm_heights):
+            self.warn("mast/arm are not used by the light shunting signal (its base is 'base')")
+        if block != "sh_shunting_signal" and self.base:
+            self.warn("'base' only exists for the light shunting signal; these elements are ignored")
         allowed = {k for k in OVERLAYS.get(block, {}) if k in OVERLAY_MARKERS}
         for key in sorted(set(self.overlay) - allowed):
             self.warn(f"{block} has no indicator '{key}'; marker is ignored")
@@ -1631,7 +1631,7 @@ class BlockbenchModel:
             if key not in ("zs1", "zs7") and len(markers) > 1:
                 self.warn(f"several markers '{key}' – only the first one counts")
         head = self.body + [e for _, e in self.lamps]
-        if block != "sh_sperrsignal" and block not in MAST_BLOCKS and head and max(e["to"][2] for e in head) > 6.5:
+        if block != "sh_shunting_signal" and block not in MAST_BLOCKS and head and max(e["to"][2] for e in head) > 6.5:
             self.warn("signal head reaches behind z = 6.5 – on a wall or signal mast it sticks out over the block edge")
         top = 32 if tall else 16
         if any(e["to"][1] > top for e in self.body + self.mast + [e for _, e in self.lamps]):
@@ -1639,10 +1639,10 @@ class BlockbenchModel:
                       " – the signal is only one block tall, the block above may hide them."))
 
     def fail(self, message):
-        sys.exit(f"Fehler in {self.path.name}: {message}")
+        sys.exit(f"Error in {self.path.name}: {message}")
 
     def warn(self, message):
-        print(f"Hinweis zu {self.path.name}: {message}")
+        print(f"Note on {self.path.name}: {message}")
 
     def collect_groups(self, nodes, inherited, result):
         """Group names pass their role on to all contained elements (innermost group wins)."""
@@ -1687,7 +1687,7 @@ class BlockbenchModel:
         for side, face in element.get("faces", {}).items():
             ref = face.get("texture", "")
             if ref.startswith("#") and ref[1:] not in self.textures and ref[1:] not in TEXTURES:
-                self.warn(f"'{label}' ({side}) nutzt unbekannte Texturvariable {ref}")
+                self.warn(f"'{label}' ({side}) uses unknown texture variable {ref}")
         return element
 
     def lamps_for(self, lit):
@@ -1721,10 +1721,10 @@ def load_blockbench():
     models = {}
     for path in sorted(BB_DIR.glob("*.json")):
         if path.stem not in lamps:
-            print(f"Hinweis: {path.name} passt zu keinem Signal ({', '.join(sorted(lamps))}) – ignoriert")
+            print(f"Note: {path.name} matches no signal ({', '.join(sorted(lamps))}) – ignored")
             continue
         models[path.stem] = BlockbenchModel(path, path.stem, lamps[path.stem])
-        print(f"Blockbench-Modell: {path.name}")
+        print(f"Blockbench model: {path.name}")
     return models
 
 
@@ -1747,7 +1747,7 @@ def overlay_markers(name):
     """Overlay indicators of a built-in signal as named markers for the template."""
     elements = []
     for key, place in OVERLAYS.get(name, {}).items():
-        if key == "kennlicht":
+        if key == "ident_light":
             elements.append(lamp(*place, "white", True, name=key))
         elif key in ("zs1", "zs7"):
             elements += [lamp(*p, "white" if key == "zs1" else "yellow", True, name=key) for p in place]
@@ -1760,12 +1760,12 @@ def write_templates():
     """Built-in signals as a Blockbench starting point, all lamps on, markers named."""
     every = {name: set(lamps) for name, lamps in signal_lamps().items()}
     templates = {
-        "hv_hauptsignal": hauptsignal_elements(every["hv_hauptsignal"], "none")
-        + arm_markers(HV_HAUPT["arms"]),
-        "hv_vorsignal": vorsignal_elements(every["hv_vorsignal"], "none") + arm_markers(HV_VOR["arms"]),
-        "hv_kombisignal": kombisignal_elements(every["hv_kombisignal"], "none")
-        + arm_markers(HV_KOMBI["arms"]),
-        "sh_sperrsignal": sperrsignal_foot(False) + sperrsignal_head(every["sh_sperrsignal"]),
+        "hv_main_signal": main_signal_elements(every["hv_main_signal"], "none")
+        + arm_markers(HV_MAIN["arms"]),
+        "hv_distant_signal": distant_signal_elements(every["hv_distant_signal"], "none") + arm_markers(HV_VOR["arms"]),
+        "hv_combined_signal": combined_signal_elements(every["hv_combined_signal"], "none")
+        + arm_markers(HV_COMBINED["arms"]),
+        "sh_shunting_signal": shunting_signal_foot(False) + shunting_signal_head(every["sh_shunting_signal"]),
         **{name: builtin() for name, builtin in MAST_BLOCKS.items()},
     }
     for name, spec in KS_TYPES.items():
@@ -1782,7 +1782,7 @@ def write_templates():
         if name in TALL_BLOCKS:
             template["display"] = TALL_ITEM_DISPLAY
         write_json(BB_TEMPLATES / f"{name}.json", template)
-    print("Vorlagen geschrieben nach", BB_TEMPLATES)
+    print("Templates written to", BB_TEMPLATES)
 
 
 # --- Textures (16x16 placeholder pixel art) ---
@@ -1853,11 +1853,11 @@ def generate_textures():
     save(mast, "signal_mast")
 
     # mast sign white-red-white: three equally sized fields
-    schild = Image.new("RGBA", (16, 16), (240, 240, 240, 255))
-    d = ImageDraw.Draw(schild)
+    sign = Image.new("RGBA", (16, 16), (240, 240, 240, 255))
+    d = ImageDraw.Draw(sign)
     d.rectangle([0, 5, 15, 10], fill=(200, 20, 30, 255))
     d.rectangle([0, 0, 15, 15], outline=(20, 20, 20, 255))
-    save(schild, "mastschild_hp")
+    save(sign, "mast_sign_hp")
 
     # mast sign with a yellow triangle pointing down below it (multi-section signal)
     ms = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -1865,7 +1865,7 @@ def generate_textures():
     d.rectangle([0, 0, 15, 11], fill=(240, 240, 240, 255), outline=(20, 20, 20, 255))
     d.rectangle([1, 4, 14, 7], fill=(200, 20, 30, 255))
     d.polygon([(2, 12), (13, 12), (8, 15), (7, 15)], fill=(250, 200, 30, 255))
-    save(ms, "mastschild_ms")
+    save(ms, "mast_sign_ms")
 
     concrete = Image.new("RGBA", (16, 16))
     for x in range(16):
@@ -1946,10 +1946,10 @@ def generate_textures():
     # semaphore arm: red with white border at the front, white with dark border at the back
     arm = Image.new("RGBA", (16, 16), (196, 24, 32, 255))
     ImageDraw.Draw(arm).rectangle([0, 0, 15, 15], outline=(240, 240, 240, 255), width=2)
-    save(arm, "form_arm")
+    save(arm, "semaphore_arm")
     arm_back = Image.new("RGBA", (16, 16), (232, 232, 228, 255))
     ImageDraw.Draw(arm_back).rectangle([0, 0, 15, 15], outline=(40, 40, 44, 255))
-    save(arm_back, "form_arm_back")
+    save(arm_back, "semaphore_arm_back")
     for name, (r, g, b) in colors.items():
         save(lamp_img((r, g, b, 255), (r // 2, g // 2, b // 2, 255),
                       (min(255, r + 120), min(255, g + 120), min(255, b + 120), 255)), f"lamp_{name}")
@@ -1958,7 +1958,7 @@ def generate_textures():
 
 
 if __name__ == "__main__":
-    if "--vorlagen" in sys.argv[1:]:
+    if "--templates" in sys.argv[1:]:
         write_templates()
         sys.exit()
     BLOCKBENCH.update(load_blockbench())

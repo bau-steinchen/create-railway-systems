@@ -46,7 +46,7 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 
 	public static final ResourceLocation BEAM = RailwaySystems.asResource("block/traffic/beam");
 	public static final ResourceLocation END_CAP = RailwaySystems.asResource("block/traffic/end_cap");
-	public static final ResourceLocation HEAD = RailwaySystems.asResource("block/traffic/kfz_head");
+	public static final ResourceLocation HEAD = RailwaySystems.asResource("block/traffic/vehicle_head");
 	public static final ResourceLocation ZEBRA_LAMP = RailwaySystems.asResource("block/traffic/zebra_lamp");
 	public static final ResourceLocation ZEBRA_LAMP_ON = RailwaySystems.asResource("block/traffic/zebra_lamp_on");
 	public static final ResourceLocation ZEBRA_SIGN = RailwaySystems.asResource("block/traffic/zebra_sign");
@@ -72,12 +72,12 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 			models.add(lamp(lamp, false));
 			models.add(lamp(lamp, true));
 		}
-		models.add(RailwaySystems.asResource("block/traffic/kfz_yellow_blink"));
+		models.add(RailwaySystems.asResource("block/traffic/vehicle_yellow_blink"));
 		return models;
 	}
 
 	private static ResourceLocation lamp(String color, boolean on) {
-		return RailwaySystems.asResource("block/traffic/kfz_" + color + (on ? "_on" : "_off"));
+		return RailwaySystems.asResource("block/traffic/vehicle_" + color + (on ? "_on" : "_off"));
 	}
 
 	@Override
@@ -179,7 +179,7 @@ public class TrafficMastRenderer<T extends TrafficLightBlockEntity> extends Smar
 		boolean[] lit = { aspect.isRedLit(), aspect.isYellowLit(), aspect.isGreenLit() };
 		for (int i = 0; i < LAMPS.length; i++) {
 			ResourceLocation model = lit[i] && aspect == TrafficAspect.YELLOW_BLINK
-				? RailwaySystems.asResource("block/traffic/kfz_yellow_blink") : lamp(LAMPS[i], lit[i]);
+				? RailwaySystems.asResource("block/traffic/vehicle_yellow_blink") : lamp(LAMPS[i], lit[i]);
 			// do not darken lit lamps
 			draw(ms, consumer, state, model, lit[i] ? LightTexture.FULL_BRIGHT : light, overlay, !lit[i]);
 		}

@@ -15,9 +15,9 @@ public enum SignalFeature {
 	/** Route pre-indicator (yellow letter, announces the Zs2 of the next main signal) */
 	ZS2V,
 	/** Substitute signal Zs1, caution signal Zs7 or opposite track substitute signal Zs8, triggered by redstone */
-	ZUSATZ,
+	SUPPLEMENT,
 	/** Opposite track indicator */
 	ZS6,
 	/** Identification light for switched-off signals */
-	KENNLICHT
+	IDENT_LIGHT
 }

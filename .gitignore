@@ -9,7 +9,7 @@ out/
 bin/
 *.class
 __pycache__/
-tools/models/vorlagen/
+tools/models/templates/
 .eclipse
 # graphify knowledge graph
 graphify-out/
