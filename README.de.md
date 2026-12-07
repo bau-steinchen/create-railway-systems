@@ -375,10 +375,6 @@ tools/recipes.py                       Werkbank-Rezepte (Eingabe für den Genera
 tools/models/                          Eigene Blockbench-Modelle und Texturen (optional)
 ```
 
-## Releases
-
-Versionierung, Changelog und CurseForge-Upload sind automatisiert, siehe [RELEASING.md](RELEASING.md).
-
 ## Geplant
 
 - Bessere Texturen
