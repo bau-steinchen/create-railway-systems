@@ -25,8 +25,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Fußgängerampel (Rot/Grün mit Sinnbild). Sitzt auf einem kurzen Mast; mit Signalmasten darunter
- * beliebig hoch.
+ * Pedestrian light (red/green with symbol). Sits on a short mast; any height with signal masts
+ * below.
  */
 public class PedestrianLightBlock extends Block implements IBE<TrafficLightBlockEntity>, IWrenchable, TrafficLight {
 
@@ -35,7 +35,7 @@ public class PedestrianLightBlock extends Block implements IBE<TrafficLightBlock
 		TrafficAspect.OFF, TrafficAspect.RED, TrafficAspect.GREEN);
 
 	private static final VoxelShape[] SHAPES = {
-		// Süd, West, Nord, Ost (2D-Datenwert)
+		// south, west, north, east (2D data value)
 		Block.box(4, 0, 6, 12, 16, 12), Block.box(4, 0, 4, 10, 16, 12),
 		Block.box(4, 0, 4, 12, 16, 10), Block.box(6, 0, 4, 12, 16, 12) };
 
@@ -78,7 +78,7 @@ public class PedestrianLightBlock extends Block implements IBE<TrafficLightBlock
 	}
 
 	/**
-	 * Begriff einer Fußgängerampel: alles außer Grün und Aus wird Rot.
+	 * Aspect of a pedestrian light: everything except green and off becomes red.
 	 */
 	public static TrafficAspect shown(TrafficAspect aspect) {
 		return switch (aspect) {

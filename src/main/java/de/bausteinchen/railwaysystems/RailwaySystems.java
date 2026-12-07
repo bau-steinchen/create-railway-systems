@@ -25,7 +25,7 @@ public class RailwaySystems {
 	public static final String MOD_ID = "create_railway_systems";
 
 	public RailwaySystems(IEventBus modBus, ModContainer container) {
-		// Gleispunkt-Typ bei Create anmelden, bevor Items und Welten geladen werden
+		// register the track point type with Create before items and worlds are loaded
 		LevelCrossingPoint.register();
 		ModBlocks.BLOCKS.register(modBus);
 		ModItems.ITEMS.register(modBus);

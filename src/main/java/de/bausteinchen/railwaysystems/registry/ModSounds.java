@@ -13,7 +13,7 @@ public class ModSounds {
 	public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT,
 		RailwaySystems.MOD_ID);
 
-	/** ein Schlag des Läutewerks am Bahnübergang (Klang in sounds.json) */
+	/** one stroke of the level crossing bell (sound in sounds.json) */
 	public static final Supplier<SoundEvent> CROSSING_BELL = SOUNDS.register("crossing_bell",
 		() -> SoundEvent.createVariableRangeEvent(RailwaySystems.asResource("crossing_bell")));
 

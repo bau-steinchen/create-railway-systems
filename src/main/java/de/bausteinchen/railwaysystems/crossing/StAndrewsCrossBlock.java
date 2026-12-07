@@ -20,8 +20,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Andreaskreuz (Zeichen 201) auf einem kurzen Mast. Rein dekorativ; mit Signalmasten oder einem
- * Bahnübergangs-Lichtzeichen darunter beliebig hoch.
+ * St. Andrew's cross (sign 201) on a short mast. Purely decorative; any height with signal masts or a
+ * level crossing light below.
  */
 public class StAndrewsCrossBlock extends Block implements IWrenchable {
 
@@ -29,7 +29,7 @@ public class StAndrewsCrossBlock extends Block implements IWrenchable {
 
 	private static final VoxelShape POST = Block.box(6.5, 0, 6.5, 9.5, 10, 9.5);
 	private static final VoxelShape[] SHAPES = {
-		// Süd, West, Nord, Ost (2D-Datenwert): Kreuz vor dem Mast
+		// south, west, north, east (2D data value): cross in front of the mast
 		Shapes.or(POST, Block.box(1, 1.5, 9.25, 15, 15.5, 10.5)),
 		Shapes.or(POST, Block.box(5.5, 1.5, 1, 6.75, 15.5, 15)),
 		Shapes.or(POST, Block.box(1, 1.5, 5.5, 15, 15.5, 6.75)),

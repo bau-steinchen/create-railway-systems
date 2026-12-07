@@ -21,10 +21,10 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * Signalzeitenplan und Gruppenzuordnung aus dem Steuergerät-Menü.
+ * Signal timing plan and group assignment from the controller menu.
  *
  * @param plan   {@link SignalPlan#write()}
- * @param lights Liste aus {Pos, Group} mit absoluten Ampelpositionen
+ * @param lights list of {Pos, Group} with absolute traffic light positions
  */
 public record ControllerPayload(BlockPos pos, CompoundTag plan, ListTag lights) implements CustomPacketPayload {
 

@@ -41,12 +41,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Teil des Mastschafts über einem {@link TrafficMastBlock}. Hat kein eigenes Item; Abbauen, Schraubenschlüssel
- * und Pick-Block wirken auf den ganzen Mast.
+ * Part of the pole above a {@link TrafficMastBlock}. Has no item of its own; breaking, wrench
+ * and pick block act on the whole mast.
  * <p>
- * Ein Schaftteil kann eine Fußgängerampel tragen ({@link #PEDESTRIAN}, mit der Fußgängerampel auf den Schaft
- * klicken). Es ist dann selbst eine eigenständige Ampel mit eigenem Block-Entity, die sich wie eine
- * {@link PedestrianLightBlock} an ein Steuergerät binden lässt.
+ * A pole part can carry a pedestrian light ({@link #PEDESTRIAN}, click the pole with the pedestrian
+ * light). It is then an independent traffic light itself with its own block entity, which can be bound
+ * to a controller like a {@link PedestrianLightBlock}.
  */
 public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrenchable, TrafficLight {
 
@@ -56,7 +56,7 @@ public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrencha
 
 	private static final VoxelShape SHAPE = Block.box(6, 0, 6, 10, 16, 10);
 	private static final VoxelShape[] PEDESTRIAN_SHAPES = {
-		// Süd, West, Nord, Ost (2D-Datenwert); Gehäuse vor dem Schaft
+		// south, west, north, east (2D data value); housing in front of the pole
 		Shapes.or(SHAPE, Block.box(4, 1, 10, 12, 16, 16)), Shapes.or(SHAPE, Block.box(0, 1, 4, 6, 16, 12)),
 		Shapes.or(SHAPE, Block.box(4, 1, 0, 12, 16, 6)), Shapes.or(SHAPE, Block.box(10, 1, 4, 16, 16, 12)) };
 
@@ -73,7 +73,7 @@ public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrencha
 	}
 
 	/**
-	 * Fußblock unter einem Schaftteil, oder die Position selbst, wenn keiner gefunden wird.
+	 * Base block below a pole part, or the position itself if none is found.
 	 */
 	public static BlockPos findBase(BlockGetter level, BlockPos pos) {
 		BlockPos p = pos;
@@ -89,7 +89,7 @@ public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrencha
 	}
 
 	/**
-	 * Fußgängerampel an den Schaft setzen, zeigt in Richtung {@code facing}.
+	 * Attach a pedestrian light to the pole, facing {@code facing}.
 	 */
 	public static void attachPedestrian(Level level, BlockPos pos, BlockState state, Direction facing) {
 		level.setBlock(pos, state.setValue(PEDESTRIAN, true)
@@ -98,19 +98,19 @@ public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrencha
 	}
 
 	/**
-	 * Fußgängerampel vom Schaft nehmen; ohne Drop.
+	 * Remove the pedestrian light from the pole; without drop.
 	 */
 	public static void detachPedestrian(Level level, BlockPos pos, BlockState state) {
 		if (!hasPedestrian(state))
 			return;
-		// Block bleibt derselbe: das Block-Entity muss von Hand weg
+		// the block stays the same: the block entity has to be removed by hand
 		IBE.onRemove(state, level, pos, Blocks.AIR.defaultBlockState());
 		level.setBlock(pos, state.setValue(PEDESTRIAN, false)
 			.setValue(ASPECT, TrafficAspect.OFF), 3);
 	}
 
 	/**
-	 * Alle Fußgängerampeln eines Mastes ohne Drop entfernen (Abbau im Kreativmodus).
+	 * Remove all pedestrian lights of a mast without drop (breaking in creative mode).
 	 */
 	public static void detachAllPedestrians(Level level, BlockPos base) {
 		for (BlockPos p = base.above(); level.getBlockState(p)
@@ -148,7 +148,7 @@ public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrencha
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		// ganzen Mast abbauen; der Fuß droppt das Item, jede Fußgängerampel ihr eigenes
+		// break the whole mast; the base drops the item, every pedestrian light its own
 		BlockPos base = findBase(level, pos);
 		if (!level.isClientSide) {
 			if (player.isCreative())
@@ -164,7 +164,7 @@ public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrencha
 	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		if (state.getValue(PEDESTRIAN) && !newState.is(this)) {
 			IBE.onRemove(state, level, pos, newState);
-			// Schaft hat keinen Loot: Fußgängerampel hier zurückgeben, auch wenn der Schaft mit dem Mast fällt
+			// the pole has no loot: return the pedestrian light here, even if the pole falls with the mast
 			if (!level.isClientSide)
 				popResource(level, pos, new ItemStack(ModItems.PEDESTRIAN_LIGHT.get()));
 		}
@@ -176,7 +176,7 @@ public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrencha
 		Player player) {
 		if (state.getValue(PEDESTRIAN)) {
 			Direction facing = state.getValue(FACING);
-			// Klick auf das Gehäuse (vor dem Schaft) wählt die Fußgängerampel
+			// a click on the housing (in front of the pole) selects the pedestrian light
 			if (target.getLocation()
 				.subtract(pos.getCenter())
 				.dot(net.minecraft.world.phys.Vec3.atLowerCornerOf(facing.getNormal())) > 2 / 16.0)
@@ -193,7 +193,7 @@ public class TrafficMastPoleBlock extends Block implements EntityBlock, IWrencha
 
 	@Override
 	public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
-		// mit Fußgängerampel: nur diese abnehmen, der Mast bleibt stehen
+		// with a pedestrian light: only remove it, the mast stays
 		if (!state.getValue(PEDESTRIAN))
 			return redirect(context, true);
 		Level level = context.getLevel();

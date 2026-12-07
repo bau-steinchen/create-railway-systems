@@ -31,7 +31,7 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-            // ./gradlew runClient -PquickPlay=<Weltname> startet direkt in eine Einzelspielerwelt
+            // ./gradlew runClient -PquickPlay=<world name> starts directly into a singleplayer world
             if (project.hasProperty('quickPlay'))
                 programArguments.addAll('--quickPlaySingleplayer', project.property('quickPlay').toString())
         }
@@ -54,7 +54,7 @@ neoForge {
 }
 
 dependencies {
-    // Die Create-POM listet ihre Abhängigkeiten nur als runtime (inkl. optionaler Mods), daher explizit
+    // The Create POM lists its dependencies as runtime only (incl. optional mods), hence explicitly
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}") { transitive = false }
     implementation "net.createmod.ponder:ponder-neoforge:${ponder_version}"
     compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"

@@ -25,13 +25,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Lichtsignal am Bahnübergang. Zwei Bauformen:
+ * Light signal at a level crossing. Two variants:
  * <ul>
- * <li>Lichtzeichen (DB): Gelb über Rot; beim Einschalten erst Gelb, dann Dauerrot</li>
- * <li>Blinklicht: ein rotes Licht, das blinkt (animierte Textur)</li>
+ * <li>Crossing light (DB): yellow above red; when switched on first yellow, then steady red</li>
+ * <li>Flashing light: one red light that flashes (animated texture)</li>
  * </ul>
- * Geschaltet wird über Redstone am Block oder die eingebaute Funkverbindung (Rückseite). Der Mast läuft
- * durch den ganzen Block, damit ein Andreaskreuz oder ein Signalmast darauf passt.
+ * Switched by redstone at the block or the built-in wireless link (back). The mast runs
+ * through the whole block, so that a St. Andrew's cross or a signal mast fits on top.
  */
 public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockEntity>, IWrenchable {
 
@@ -42,7 +42,7 @@ public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockE
 
 	private static final VoxelShape POST = Block.box(6.5, 0, 6.5, 9.5, 16, 9.5);
 	private static final VoxelShape[] SHAPES = {
-		// Süd, West, Nord, Ost (2D-Datenwert): Blende mit Lampen vor dem Mast
+		// south, west, north, east (2D data value): screen with lamps in front of the mast
 		Shapes.or(POST, Block.box(3, 1, 9.5, 13, 15, 12.5)),
 		Shapes.or(POST, Block.box(3.5, 1, 3, 6.5, 15, 13)),
 		Shapes.or(POST, Block.box(3, 1, 3.5, 13, 15, 6.5)),
@@ -54,8 +54,8 @@ public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockE
 	}
 
 	/**
-	 * true: Blinklicht (nur Rot), false: Lichtzeichen (Gelb, dann Rot). Eine überschriebene Methode statt
-	 * eines Feldes, weil createBlockStateDefinition schon im Konstruktor von Block läuft.
+	 * true: flashing light (red only), false: crossing light (yellow, then red). An overridden method instead
+	 * of a field, because createBlockStateDefinition already runs in the constructor of Block.
 	 */
 	public boolean isBlinker() {
 		return false;
@@ -124,7 +124,7 @@ public class CrossingLightBlock extends Block implements IBE<CrossingLightBlockE
 		return ModBlockEntities.CROSSING_LIGHT.get();
 	}
 
-	/** Blinklicht: eigene Klasse, weil die Blockzustände schon im Konstruktor von Block feststehen */
+	/** Flashing light: own class, because the block states are fixed in the constructor of Block already */
 	public static class Blinker extends CrossingLightBlock {
 
 		public Blinker(Properties properties) {

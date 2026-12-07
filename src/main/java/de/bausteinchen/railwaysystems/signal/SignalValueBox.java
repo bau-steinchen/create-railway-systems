@@ -10,9 +10,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Wertefeld an der Seite des Schirms (untere Signalhälfte), damit es auch bei Wandmontage
- * erreichbar bleibt. {@code x} wählt die Seite (unter 8 die eine, sonst die andere), {@code y} die
- * Höhe in Pixeln.
+ * Value box at the side of the screen (lower signal half), so that it stays reachable with wall
+ * mounting too. {@code x} picks the side (below 8 one side, otherwise the other), {@code y} the
+ * height in pixels.
  */
 public class SignalValueBox extends ValueBoxTransform.Sided {
 
@@ -33,7 +33,7 @@ public class SignalValueBox extends ValueBoxTransform.Sided {
 
 	@Override
 	protected Vec3 getSouthLocation() {
-		// nur für Blöcke ohne Montage; Signale nutzen getLocalOffset
+		// only for blocks without mounting; signals use getLocalOffset
 		return VecHelper.voxelSpace(8, y, 16.25);
 	}
 

@@ -13,13 +13,13 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.world.level.Level;
 
 /**
- * Hält Create-Signale auf Halt, solange mindestens ein Block (Straßenampel, Bahnübergangs-Steuerung)
- * das verlangt. Das Signal wird dazu bei seiner {@link SignalBoundary} als redstone-gespeist gemeldet,
- * genauso wie Create es bei einem Redstone-Signal am Signalblock selbst tut; Züge halten dann davor.
+ * Holds Create signals at stop as long as at least one block (traffic light, level crossing controller)
+ * requires it. For this, the signal is reported as redstone-powered at its {@link SignalBoundary},
+ * just as Create does for a redstone signal at the signal block itself; trains then stop in front of it.
  * <p>
- * Nur auf dem Server und nicht gespeichert: Haltende Blöcke tragen sich jeden Tick neu ein, denn Create
- * setzt den Eintrag zurück, sobald sich echter Redstone am Signal ändert. Beim Abbauen und Entladen
- * müssen sie {@link #release} aufrufen.
+ * Server only and not saved: holding blocks register again every tick, because Create
+ * resets the entry as soon as real redstone at the signal changes. When broken or unloaded
+ * they must call {@link #release}.
  */
 public final class SignalHolds {
 
@@ -28,7 +28,7 @@ public final class SignalHolds {
 	private SignalHolds() {}
 
 	/**
-	 * Wunsch eines haltenden Blocks eintragen und das Signal entsprechend setzen.
+	 * Register the request of a holding block and set the signal accordingly.
 	 */
 	public static void set(Level level, BlockPos signal, BlockPos holder, boolean hold) {
 		GlobalPos key = GlobalPos.of(level.dimension(), signal);
@@ -52,8 +52,8 @@ public final class SignalHolds {
 	}
 
 	/**
-	 * Eintrag des Create-Signals in seiner {@link SignalBoundary} setzen: rot erzwungen, solange ein Block
-	 * hält, sonst so, wie Create ihn selbst aus dem Redstone am Signal setzen würde.
+	 * Set the entry of the Create signal in its {@link SignalBoundary}: forced red as long as a block
+	 * holds it, otherwise the way Create itself would set it from the redstone at the signal.
 	 */
 	private static void apply(Level level, BlockPos target, boolean held) {
 		if (!level.isLoaded(target) || !(level.getBlockEntity(target) instanceof SignalBlockEntity sbe))

@@ -43,15 +43,15 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Gemeinsame Basis der Lichtsignale mit Signalschirm, die auf einem Mast stehen oder mit
- * Auslegern an einer Wand hängen. Der Schirm zeigt in Richtung {@link #FACING} (zum anfahrenden
- * Zug); der Begriff wird von {@link LinkedSignalBlockEntity} aus dem gebundenen Create-Signal
- * abgeleitet.
+ * Common base of light signals with a signal screen that stand on a mast or hang on a wall
+ * by brackets. The screen faces {@link #FACING} (towards the approaching
+ * train); the aspect is derived by {@link LinkedSignalBlockEntity} from the bound Create
+ * signal.
  * <p>
- * Hohe Signale ({@link #getHeight()} > 1) bestehen wie eine Tür aus übereinanderliegenden Teilen:
- * zwei Blöcke hohe aus unterer und oberer Hälfte ({@link #HALF}), drei Blöcke hohe aus unterem,
- * mittlerem und oberem Teil ({@link #PART}). Bindung und Logik liegen im untersten Teil; die Teile
- * darüber übernehmen dessen Zustand, der oberste trägt eine eingebaute Funkverbindung
+ * Tall signals ({@link #getHeight()} > 1) consist of stacked parts like a door:
+ * two-block signals of a lower and upper half ({@link #HALF}), three-block signals of a lower,
+ * middle and upper part ({@link #PART}). Binding and logic live in the lowest part; the parts
+ * above take over its state, the topmost carries a built-in wireless link
  * ({@link SignalLinkBlockEntity}).
  */
 public abstract class MountedSignalBlock extends Block
@@ -60,15 +60,15 @@ public abstract class MountedSignalBlock extends Block
 	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 	public static final EnumProperty<SignalMount> MOUNT = EnumProperty.create("mount", SignalMount.class);
 	public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
-	/** Teil eines drei Blöcke hohen Signals. */
+	/** Part of a three-block-tall signal. */
 	public static final EnumProperty<SignalPart> PART = EnumProperty.create("part", SignalPart.class);
 	/**
-	 * Neigung am gedrehten Signalmast in 22,5°-Stufen gegenüber {@link #FACING}, siehe
-	 * {@link #tiltSteps}. Nur bei {@link SignalMount#isMast()}, sonst 0.
+	 * Tilt on a rotated signal mast in 22.5° steps relative to {@link #FACING}, see
+	 * {@link #tiltSteps}. Only with {@link SignalMount#isMast()}, otherwise 0.
 	 */
 	public static final IntegerProperty TILT = IntegerProperty.create("tilt", 0, 3);
 
-	/** Mastmitte im Modellraum (Pixel), um die sich ein Signal am gedrehten Mast dreht. */
+	/** Mast center in model space (pixels), around which a signal on a rotated mast turns. */
 	private static final double PIVOT_X = 8, PIVOT_Z = 24;
 
 	private static final Map<Direction, Map<SignalMount, VoxelShape[]>> SHAPES = buildShapes();
@@ -81,30 +81,30 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Ob das Signal zwei Blöcke hoch ist. Wird schon im Konstruktor abgefragt und darf daher nur
-	 * eine Konstante liefern.
+	 * Whether the signal is two blocks tall. Already queried in the constructor and may therefore only
+	 * return a constant.
 	 */
 	protected boolean isTall() {
 		return false;
 	}
 
 	/**
-	 * Höhe in Blöcken (1–3). Wird schon im Konstruktor abgefragt und darf daher nur eine Konstante
-	 * liefern.
+	 * Height in blocks (1–3). Already queried in the constructor and may therefore only return a constant
+	 * value.
 	 */
 	protected int getHeight() {
 		return isTall() ? 2 : 1;
 	}
 
 	/**
-	 * Anzahl der Blockteile dieses Signals laut Zustand.
+	 * Number of block parts of this signal according to its state.
 	 */
 	public static int partCount(BlockState state) {
 		return state.hasProperty(PART) ? 3 : state.hasProperty(HALF) ? 2 : 1;
 	}
 
 	/**
-	 * Teil von unten gezählt, 0 = unterster Teil mit Bindung und Logik.
+	 * Part counted from the bottom, 0 = lowest part with binding and logic.
 	 */
 	public static int partIndex(BlockState state) {
 		if (state.hasProperty(PART))
@@ -122,7 +122,7 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Oberster Teil eines hohen Signals, der die Funkverbindung trägt.
+	 * Topmost part of a tall signal, which carries the wireless link.
 	 */
 	public static boolean isUpper(BlockState state) {
 		int count = partCount(state);
@@ -130,7 +130,7 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Position des untersten Teils, der Bindung und Logik trägt.
+	 * Position of the lowest part, which carries binding and logic.
 	 */
 	public static BlockPos getMainPos(BlockState state, BlockPos pos) {
 		return pos.below(partIndex(state));
@@ -161,7 +161,7 @@ public abstract class MountedSignalBlock extends Block
 		Direction facing = context.getHorizontalDirection()
 			.getOpposite();
 		Direction clickedFace = context.getClickedFace();
-		// An einen Signalmast geklickt: Signal zeigt vom Mast weg, egal wie schräg der Spieler schaut
+		// clicked onto a signal mast: the signal faces away from the mast, no matter how slanted the player looks
 		if (clickedFace.getAxis()
 			.isHorizontal() && context.getLevel()
 				.getBlockState(context.getClickedPos()
@@ -170,7 +170,7 @@ public abstract class MountedSignalBlock extends Block
 			facing = clickedFace;
 		BlockState state = defaultBlockState().setValue(FACING, facing);
 
-		// Gegen einen Block gesetzt: hinten bündig an Wand oder Signalmast, seitlich mit Ausleger
+		// placed against a block: flush at the back against a wall or signal mast, sideways with a bracket arm
 		if (clickedFace.getAxis()
 			.isHorizontal()) {
 			SignalMount mount = SignalMount.fromSupportDirection(facing, clickedFace.getOpposite());
@@ -181,10 +181,10 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Montage und Neigung zur gewünschten Seite: hinten ein Signalmast ergibt eine Mast-Montage mit
-	 * dessen Neigung, ein fester Block {@link SignalMount#BACK}; sonst {@link SignalMount#NONE}.
+	 * Mounting and tilt towards the requested side: a signal mast behind gives a mast mounting with
+	 * its tilt, a solid block {@link SignalMount#BACK}; otherwise {@link SignalMount#NONE}.
 	 *
-	 * @param pos Position der unteren Hälfte
+	 * @param pos position of the lower half
 	 */
 	private BlockState attach(BlockState state, LevelReader level, BlockPos pos, SignalMount wanted) {
 		Direction facing = state.getValue(FACING);
@@ -202,15 +202,15 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Neigung in 22,5°-Stufen im Uhrzeigersinn, gefaltet auf [−45°, 45°): der Kopf dreht zur
-	 * nächstgelegenen Seite des Masts (0, +1, −2, −1).
+	 * Tilt in 22.5° steps clockwise, folded to [−45°, 45°): the head turns to the
+	 * nearest side of the mast (0, +1, −2, −1).
 	 */
 	public static int tiltSteps(int tilt) {
 		return tilt >= 2 ? tilt - 4 : tilt;
 	}
 
 	/**
-	 * Drehung des Kopfs um die Mastmitte in Grad im Uhrzeigersinn (von oben gesehen, Modellraum).
+	 * Rotation of the head around the mast center in degrees clockwise (seen from above, model space).
 	 */
 	public static double tiltDegrees(BlockState state) {
 		return state.getValue(MOUNT)
@@ -218,8 +218,8 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Signalmast hinter dem Signal, oder null. Hohe Signale brauchen hinter jedem Teil einen
-	 * Mastblock; Bauform und Ausrichtung gibt der unterste vor.
+	 * Signal mast behind the signal, or null. Tall signals need a mast block behind every part;
+	 * the lowest one sets type and orientation.
 	 */
 	@Nullable
 	private BlockState mastBehind(LevelReader level, BlockPos pos, Direction facing) {
@@ -252,7 +252,7 @@ public abstract class MountedSignalBlock extends Block
 
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		// Im Kreativmodus soll das Abbauen eines oberen Teils den untersten nicht droppen lassen
+		// in creative mode, breaking an upper part must not make the lowest part drop
 		if (!level.isClientSide && player.isCreative() && partIndex(state) > 0) {
 			BlockPos main = getMainPos(state, pos);
 			BlockState lower = level.getBlockState(main);
@@ -271,17 +271,17 @@ public abstract class MountedSignalBlock extends Block
 		boolean below = direction == Direction.DOWN && part > 0;
 		boolean above = direction == Direction.UP && part < getHeight() - 1;
 		if (below || above) {
-			// benachbarter Teil entfernt: dieser auch
+			// neighbouring part removed: remove this one too
 			if (!neighborState.is(this) || partIndex(neighborState) != part + (above ? 1 : -1))
 				return Blocks.AIR.defaultBlockState();
-			// ein Teil übernimmt Begriff, Ausrichtung und Montage des Teils darunter; Montage und
-			// Neigung auch von oben, falls dort der Mastblock wegfällt
+			// a part takes over aspect, orientation and mounting of the part below; mounting and
+			// tilt also from above, in case the mast block there goes away
 			return below ? withPart(neighborState, part)
 				: state.setValue(MOUNT, neighborState.getValue(MOUNT))
 					.setValue(TILT, neighborState.getValue(TILT));
 		}
 
-		// Stützblock geändert (auch gedrehter Mast): Wand, Mast oder freie Aufstellung neu bestimmen
+		// supporting block changed (also a rotated mast): determine wall, mast or free-standing again
 		SignalMount mount = state.getValue(MOUNT);
 		if (direction == mount.getSupportDirection(state.getValue(FACING)))
 			return attach(state, level, getMainPos(state, pos), mount);
@@ -301,8 +301,8 @@ public abstract class MountedSignalBlock extends Block
 			Map<SignalMount, VoxelShape[]> byMount = new EnumMap<>(SignalMount.class);
 			VoxelShape screen = rotatedBox(facing, 3, 0, 3.5, 13, 16, 9.5);
 			byMount.put(SignalMount.NONE, new VoxelShape[] { screen });
-			// hinten montiert: Kopf (z 2,5..6,5) um den Versatz nach hinten an die Blockkante; am gedrehten
-			// Mast um dessen Mitte gedreht, als achsparalleles Rechteck um den gedrehten Kopf
+			// mounted at the back: head (z 2.5..6.5) moved back by the offset to the block edge; on a rotated
+			// mast turned around its center, as an axis-aligned rectangle around the rotated head
 			for (SignalMount mount : SignalMount.values()) {
 				if (!mount.isFlush())
 					continue;
@@ -324,8 +324,8 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Rechteck x0..x1, z0..z1 (Modellraum) um die Mastmitte gedreht; Ergebnis als achsparalleles
-	 * Rechteck {x0, z0, x1, z1}.
+	 * Rectangle x0..x1, z0..z1 (model space) rotated around the mast center; result as an axis-aligned
+	 * rectangle {x0, z0, x1, z1}.
 	 */
 	private static double[] tiltedBounds(double x0, double z0, double x1, double z1, double degrees) {
 		double minX = Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
@@ -341,7 +341,7 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Punkt im Modellraum um die Mastmitte drehen, im Uhrzeigersinn von oben gesehen (Nord -> Ost).
+	 * Rotate a point in model space around the mast center, clockwise as seen from above (north -> east).
 	 */
 	private static double[] tilt(double x, double z, double degrees) {
 		double angle = Math.toRadians(degrees), cos = Math.cos(angle), sin = Math.sin(angle);
@@ -350,12 +350,12 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Punkt für Bedienfelder an der Seite des Schirms (Modellraum, Pixel), gedreht in Blockkoordinaten.
-	 * {@code plusX}: Seite bei x = 13 (aus Sicht des Betrachters vor dem Schirm links), sonst x = 3.
-	 * Die Tiefe folgt der Montage: Schirmmitte mittig im Block oder an der hinteren Blockkante.
+	 * Point for controls at the side of the screen (model space, pixels), rotated into block coordinates.
+	 * {@code plusX}: side at x = 13 (left from the view of an observer in front of the screen), otherwise x = 3.
+	 * The depth follows the mounting: screen center in the middle of the block or at the back block edge.
 	 */
 	public static Vec3 sideSlot(BlockState state, boolean plusX, double y) {
-		// Mitte des Schirms (z 4..6,5), mit dem Kopf nach hinten versetzt und am Mast mitgedreht
+		// center of the screen (z 4..6.5), moved back with the head and turned with the mast
 		double[] p = tilt(plusX ? 13.25 : 2.75, 5.25 + state.getValue(MOUNT)
 			.getFlushShift(), tiltDegrees(state));
 		double x = p[0], z = p[1];
@@ -376,10 +376,10 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Welt-Seite, auf der {@link #sideSlot} liegt.
+	 * World side on which {@link #sideSlot} lies.
 	 */
 	public static Direction slotSide(BlockState state, boolean plusX) {
-		// Normale der Schirmseite (±x im Modellraum), am Mast mitgedreht, auf die nächste Weltrichtung
+		// normal of the screen side (±x in model space), turned with the mast, to the nearest world direction
 		double angle = Math.toRadians(tiltDegrees(state));
 		double sign = plusX ? 1 : -1;
 		double nx = sign * Math.cos(angle), nz = sign * Math.sin(angle);
@@ -399,7 +399,7 @@ public abstract class MountedSignalBlock extends Block
 	}
 
 	/**
-	 * Box im Modellraum (Schirm nach Norden) entsprechend der Blockstate-Rotation drehen.
+	 * Rotate a box in model space (screen facing north) according to the blockstate rotation.
 	 */
 	private static VoxelShape rotatedBox(Direction facing, double x0, double y0, double z0, double x1, double y1,
 		double z1) {
@@ -434,7 +434,7 @@ public abstract class MountedSignalBlock extends Block
 
 	@Override
 	public BlockState updateAfterWrenched(BlockState newState, UseOnContext context) {
-		// nach dem Drehen an einen passenden Nachbarblock hängen: hinten Mast oder Wand, sonst seitlich
+		// after rotating, attach to a suitable neighbouring block: mast or wall behind, otherwise sideways
 		if (newState.getValue(MOUNT) == SignalMount.NONE)
 			return newState;
 		BlockPos main = getMainPos(newState, context.getClickedPos());
@@ -449,7 +449,7 @@ public abstract class MountedSignalBlock extends Block
 
 	@Override
 	public InteractionResult onSneakWrenched(BlockState state, UseOnContext context) {
-		// Aufnehmen mit dem Schraubenschlüssel immer über den untersten Teil, der das Item droppt
+		// picking up with the wrench always goes through the lowest part, which drops the item
 		if (partIndex(state) > 0 && context.getPlayer() != null) {
 			BlockPos main = getMainPos(state, context.getClickedPos());
 			UseOnContext mainContext = new UseOnContext(context.getPlayer(), context.getHand(),
@@ -463,7 +463,7 @@ public abstract class MountedSignalBlock extends Block
 	@Override
 	@Nullable
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-		// der unterste Teil trägt Bindung und Logik, der oberste die eingebaute Funkverbindung
+		// the lowest part carries binding and logic, the topmost the built-in wireless link
 		if (isUpper(state))
 			return ModBlockEntities.SIGNAL_LINK.get()
 				.create(pos, state);

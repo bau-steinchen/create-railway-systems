@@ -11,9 +11,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
 /**
- * Create-Wertefeld für eine Signaloption. Create speichert Behaviours je Typ und schickt
- * Einstellungen über eine Netz-ID; damit mehrere Wertefelder an einem Block-Entity funktionieren,
- * bekommt jedes Feld einen eigenen Typ, eine eigene Netz-ID und einen eigenen NBT-Schlüssel.
+ * Create value box for a signal option. Create stores behaviours per type and sends
+ * settings via a network ID; so that several value boxes work on one block entity,
+ * each box gets its own type, its own network ID and its own NBT key.
  */
 public class SignalOptionBehaviour<E extends Enum<E> & INamedIconOptions> extends ScrollOptionBehaviour<E> {
 

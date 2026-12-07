@@ -13,9 +13,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Eingebaute Funkverbindung (Create Redstone Link, Empfänger) in der oberen Hälfte hoher Signale.
- * Die beiden Frequenzfelder liegen auf der Rückseite; ein empfangenes Signal wirkt wie Redstone
- * am Signal und löst Zs1/Zs7/Zs8 bzw. Zs2 aus.
+ * Built-in wireless link (Create Redstone Link, receiver) in the upper half of tall signals.
+ * The two frequency slots are on the back; a received signal acts like redstone
+ * at the signal and triggers Zs1/Zs7/Zs8 or Zs2.
  */
 public class SignalLinkBlockEntity extends SmartBlockEntity {
 
@@ -39,7 +39,7 @@ public class SignalLinkBlockEntity extends SmartBlockEntity {
 		if (receivedStrength == strength)
 			return;
 		receivedStrength = strength;
-		// das Signal im untersten Teil sofort neu bewerten statt auf den nächsten Takt zu warten
+		// re-evaluate the signal in the lowest part right away instead of waiting for the next tick
 		if (level != null && level.getBlockEntity(MountedSignalBlock.getMainPos(getBlockState(), worldPosition))
 			instanceof LinkedSignalBlockEntity signal)
 			signal.updateAspect();

@@ -18,12 +18,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Unsichtbare Kollision unter dem geschlossenen Schrankenbaum. Der {@link CrossingBarrierBlockEntity Antrieb}
- * setzt sie in die Luftblöcke entlang des Baums und entfernt sie beim Öffnen wieder. Ein schmaler Balken,
- * 1,5 Blöcke hoch wie ein Zaun, damit niemand darüber springt. Nicht anklickbar, kein Item, kein Loot.
+ * Invisible collision under the closed barrier boom. The {@link CrossingBarrierBlockEntity drive}
+ * places it in the air blocks along the boom and removes it again when opening. A narrow bar,
+ * 1.5 blocks tall like a fence, so that nobody jumps over it. Not clickable, no item, no loot.
  * <p>
- * {@link #FACING} ist die Front des Antriebs; danach liegt der Balken in Baumlinie. Verwaiste Blöcke
- * (Antrieb abgebaut, Länge oder Seite geändert) entfernen sich über einen regelmäßigen Tick selbst.
+ * {@link #FACING} is the front of the drive; the bar lies in line with the boom accordingly. Orphaned blocks
+ * (drive broken, length or side changed) remove themselves via a regular tick.
  */
 public class CrossingBarrierCollisionBlock extends Block {
 
@@ -31,7 +31,7 @@ public class CrossingBarrierCollisionBlock extends Block {
 	private static final int CHECK_TICKS = 10;
 
 	private static final VoxelShape[] SHAPES = {
-		// Süd, West, Nord, Ost (2D-Datenwert); Baum bei z = 3,25 px mit Front nach Norden
+		// south, west, north, east (2D data value); boom at z = 3.25 px with the front facing north
 		Block.box(0, 0, 11.5, 16, 24, 14), Block.box(2, 0, 0, 4.5, 24, 16),
 		Block.box(0, 0, 2, 16, 24, 4.5), Block.box(11.5, 0, 0, 14, 24, 16) };
 
@@ -79,13 +79,13 @@ public class CrossingBarrierCollisionBlock extends Block {
 			level.removeBlock(pos, false);
 	}
 
-	/** Gehört zu einem geschlossenen Antrieb in einer Linie mit diesem Block */
+	/** Belongs to a closed drive in line with this block */
 	private static boolean isHeld(Level level, BlockPos pos) {
 		for (Direction direction : Direction.Plane.HORIZONTAL)
 			for (int i = 1; i <= CrossingBarrierBlockEntity.MAX_LENGTH; i++) {
 				BlockPos barrier = pos.relative(direction, i);
 				if (!level.isLoaded(barrier))
-					// Antrieb könnte im nicht geladenen Bereich liegen: lieber stehen lassen
+					// the drive could be in an unloaded area: rather keep it
 					return true;
 				if (level.getBlockEntity(barrier) instanceof CrossingBarrierBlockEntity be && be.holdsCollisionAt(pos))
 					return true;
